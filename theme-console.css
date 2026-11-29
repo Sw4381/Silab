@@ -527,58 +527,35 @@ footer {
     border: 1px solid var(--c-line);
 }
 
-/* 교수 소개는 상자 없이 글로, 학생 카드만 어두운 면 */
 .professor-card,
 .professor-history,
 .professor-history .text-box,
 .professor-history .research-desc,
-.graduates-text,
-.alumni-entry {
-    background: transparent !important;
-    border-color: var(--c-line) !important;
-    box-shadow: none !important;
-}
-
-.professor-card h3 { color: #ffffff; }
-.professor-card p,
-.professor-history .text-box { color: var(--c-text-2) !important; }
-.professor-history h3 { color: #ffffff; }
-.professor-history h3 i { color: var(--c-accent); }
-.professor-card img { border-color: var(--c-line-strong); }
-
-.student-item {
+.student-item,
+.student-card,
+.alumni-entry,
+.graduates-text {
     background: rgba(19, 36, 63, 0.7) !important;
     border-color: var(--c-line) !important;
     box-shadow: none !important;
+    color: var(--c-text-2);
 }
 
-.student-item:hover { border-color: rgba(108, 196, 255, 0.55) !important; }
-.student-item .student-photo { border-color: var(--c-line-strong); }
-
-.sn-ko,
+.text-box { color: var(--c-text-2) !important; }
+.student-name,
 .alumni-name { color: #ffffff !important; }
-.sn-en { color: var(--c-muted) !important; }
-
-.research-chip {
-    background: var(--c-accent-dim);
-    color: var(--c-accent);
-    border-color: rgba(108, 196, 255, 0.3);
-}
-
-.student-meta,
+.detail-label { color: var(--c-muted) !important; }
+.detail-value,
+.detail-value.degree,
 .alumni-info { color: var(--c-text-2) !important; }
-.sm-role { color: #ffffff; }
-.sm-period,
 .alumni-year { color: var(--c-accent) !important; font-family: var(--font-mono); }
 
-.sm-badge {
-    color: var(--c-alert);
-    border-color: rgba(242, 179, 61, 0.45);
-    background: rgba(242, 179, 61, 0.1);
+.research-tag,
+.student-item .detail-value.Re {
+    background: var(--c-accent-dim) !important;
+    color: var(--c-accent) !important;
+    border-color: rgba(108, 196, 255, 0.3) !important;
 }
-
-.section-title { color: #ffffff; }
-.section-title .st-kr { color: var(--c-muted); }
 
 /* ---------- Research ---------- */
 .research-slide {
@@ -618,17 +595,37 @@ footer {
 /* 연구 상세 모달은 문서처럼 읽히도록 밝게 둔다 (가독성 우선) */
 
 /* ---------- Projects ---------- */
-.project-item,
-.project-item.past-item {
+.project-item {
     background: rgba(19, 36, 63, 0.7) !important;
     border-color: var(--c-line) !important;
     box-shadow: none !important;
 }
 
+.project-item:hover { border-color: rgba(108, 196, 255, 0.55) !important; }
+
+.project-item.past-item {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--c-line) !important;
+}
+
+.project-item.past-item:hover { background: rgba(108, 196, 255, 0.05) !important; }
+.project-list.past { border-top-color: var(--c-line); }
+
 .project-name { color: #ffffff !important; }
-.project-period { color: var(--c-accent) !important; font-family: var(--font-mono); font-size: 0.85em; }
-.project-funding,
+.project-id { color: var(--c-accent); border-color: rgba(108, 196, 255, 0.35); }
+.project-period { color: var(--c-muted) !important; }
+.pf-agency { color: var(--c-text) !important; }
+.pf-sep { color: var(--c-muted); }
 .project-desc { color: var(--c-text-2) !important; }
+.project-partners { color: var(--c-muted) !important; }
+.project-partners span { color: var(--c-text-2) !important; }
+.project-progress { border-top-color: var(--c-line); }
+.project-progress-track { background: rgba(148, 178, 224, 0.14); }
+.project-progress-fill { background: var(--c-accent); box-shadow: 0 0 8px rgba(108, 196, 255, 0.7); }
+.project-progress-label { color: var(--c-text-2); }
+.project-section .section-title { color: #ffffff; }
+.project-section .section-title .st-kr { color: var(--c-muted); }
 
 /* ---------- Publications ---------- */
 .publication-item {

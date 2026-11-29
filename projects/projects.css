@@ -45,42 +45,56 @@
     margin-right: 8px;
 }
 
-/* ==================== 프로젝트 리스트 ==================== */
-.project-list {
+/* ==================== 프로젝트 리스트 (2026-11 정리) ====================
+   진행 중 과제: 두 단 카드 — 번호·기간 / 과제명 / 지원기관 단계 / 주요내용 / 참여기관 / 남은 기간 막대
+   지난 과제(47건+): 한 줄 목록 — 번호 | 과제명·지원기관·내용 한 줄 | 기간
+   값 정리는 projects.js 의 splitProjectName · splitFunding · projectSpan */
+
+/* 섹션 제목: 영문 + 한글, 아이콘 숨김 */
+.project-section .section-title {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink, #12274a);
+}
+
+.project-section .section-title i { display: none; }
+
+.project-section .section-title .st-kr {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted, #687588);
+}
+
+.project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr));
+    gap: 14px;
 }
 
 .project-item {
-    display: flex;
-    padding: 12px 14px;
-    background-color: #f8f9fa;
-    border-radius: var(--card-radius, 8px);
-    transition: var(--card-transition, all 0.3s ease);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    display: block;
+    padding: 20px 22px;
+    background: var(--bg-white, #ffffff);
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 4px;
+    box-shadow: none;
     position: relative;
-    overflow: hidden;
-    border-left: 2px solid var(--color-accent, #4facfe);
+    transition: border-color 0.2s ease;
 }
 
 .project-item:hover {
-    background-color: #f0f7ff;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
-    transform: translateY(-2px);
-}
-
-.project-item.past-item {
-    padding: 15px;
-    background-color: #f8f9fa;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
-    border-left: 2px solid #4facfe;
-}
-
-.project-item.past-item:hover {
-    background-color: #f0f7ff;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
-    transform: translateY(-2px);
+    border-color: var(--color-primary, #005792);
+    background: var(--bg-white, #ffffff);
+    box-shadow: none;
+    transform: none;
 }
 
 .project-icon, .project-icon.small {
@@ -88,7 +102,6 @@
 }
 
 .project-content {
-    margin-left: 0;
     width: 100%;
 }
 
@@ -101,31 +114,174 @@
 
 .project-info {
     flex: 1;
+    min-width: 0;
+}
+
+.project-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.project-id {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid rgba(0, 87, 146, 0.3);
+    border-radius: 3px;
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
+}
+
+.project-period {
+    margin: 0;
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted, #687588);
+    white-space: nowrap;
 }
 
 .project-name {
-    color: #005792;
-    font-size: 1.1em;
-    margin-bottom: 8px;
-    line-height: 1.4;
+    margin: 0 0 8px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink, #12274a);
 }
 
-.project-period, .project-funding, .project-desc, .project-achievement {
-    margin-bottom: 6px;
-    color: #555;
-    font-size: 0.9em;
-    line-height: 1.5;
+.project-funding {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    margin: 0 0 10px;
+    font-size: 0.84rem;
 }
 
-.project-period i, .project-funding i, .project-desc i, .project-achievement i {
-    color: #4facfe;
-    margin-right: 4px;
+.pf-agency {
+    font-weight: 600;
+    color: var(--text-medium, #3e4a5c);
 }
 
-.project-funding strong, .project-desc strong, .project-achievement strong {
-    color: #444;
-    font-weight: bold;
-    margin-right: 4px;
+.pf-sep {
+    color: var(--text-muted, #687588);
+}
+
+.project-desc {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-light, #4f5d71);
+}
+
+.project-partners {
+    margin: 0 0 14px;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-muted, #687588);
+}
+
+.project-partners span {
+    font-weight: 600;
+    margin-right: 6px;
+    color: var(--text-light, #4f5d71);
+}
+
+/* 남은 기간 막대 (진행 중 과제) */
+.project-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line, #dde3ec);
+}
+
+.project-progress-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #e3e9f2;
+    overflow: hidden;
+}
+
+.project-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-primary, #005792);
+}
+
+.project-progress-label {
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.78rem;
+    color: var(--text-light, #4f5d71);
+    white-space: nowrap;
+}
+
+/* ---- 지난 과제: 한 줄 목록 ---- */
+.project-list.past {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--line, #dde3ec);
+}
+
+.project-item.past-item {
+    padding: 12px 6px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line, #dde3ec);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.project-item.past-item:hover {
+    background: rgba(0, 87, 146, 0.04);
+    box-shadow: none;
+    transform: none;
+}
+
+.past-item .project-info {
+    display: grid;
+    grid-template-columns: 5.2em minmax(0, 1fr) auto;
+    grid-template-areas:
+        "id name period"
+        ".  fund fund"
+        ".  desc desc";
+    column-gap: 16px;
+    align-items: baseline;
+}
+
+.past-item .project-topline { display: contents; }
+.past-item .project-id { grid-area: id; justify-self: start; }
+.past-item .project-period { grid-area: period; }
+.past-item .project-name { grid-area: name; margin: 0 0 2px; font-size: 0.98rem; font-weight: 600; }
+.past-item .project-funding { grid-area: fund; margin: 0; font-size: 0.8rem; }
+.past-item .project-funding .pf-agency { font-weight: 500; }
+.past-item .project-desc {
+    grid-area: desc;
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+    .project-item { padding: 16px; }
+    .project-topline { flex-wrap: wrap; }
+    .past-item .project-info {
+        grid-template-columns: 4.6em minmax(0, 1fr);
+        grid-template-areas:
+            "id name"
+            ".  period"
+            ".  fund"
+            ".  desc";
+    }
+    .past-item .project-period { justify-self: start; margin: 2px 0; }
 }
 
 /* ==================== 세부사항 버튼 ==================== */

@@ -348,6 +348,59 @@ function addProjectToDOM(project) {
     }
 }
 
+// ---- 카드 표시용 정리 (2026-11) ----
+// DB 값에 앞뒤 공백·줄바꿈이 많이 섞여 있어 화면에선 한 줄로 정리한다 (원본 data-* 는 그대로).
+function cleanText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
+// '[PJ53] 융합보안대학원(AI)' → 번호 'PJ53' / 과제명
+function splitProjectName(name) {
+    const t = cleanText(name);
+    const m = t.match(/^\[\s*([^\]]+?)\s*\]\s*(.*)$/);
+    return m ? { id: m[1], title: m[2] } : { id: '', title: t };
+}
+
+// '과기부/IITP/(KISA, 안랩, 가천대)' · '개보위/KISA(가천대,창원대, 연세대)' →
+//   지원기관 단계 ['과기부','IITP'] + 참여기관 'KISA, 안랩, 가천대'.
+//   괄호 안에 쉼표가 있으면 참여기관 목록으로 보고, 'NRF(집단연구)' 같은 단일 괄호는 기관명에 둔다.
+function splitFunding(funding) {
+    const t = cleanText(funding);
+    let participants = '';
+    const parts = [];
+    t.split('/').map(x => x.trim()).filter(Boolean).forEach(x => {
+        const whole = x.match(/^\((.*)\)$/);
+        const tail = x.match(/^(.*?)\s*\(([^()]*,[^()]*)\)$/);
+        if (whole && whole[1].indexOf(',') >= 0) participants = whole[1];
+        else if (tail) { if (tail[1]) parts.push(tail[1]); participants = tail[2]; }
+        else parts.push(x);
+    });
+    return { agencies: parts, participants: participants.replace(/\s*,\s*/g, ', ') };
+}
+
+// 기간 '2026.07.01 ~ 2031.12.31' → 시작·종료 연월 '2026.07 – 2031.12' 와 경과율(진행 중 과제만)
+function projectSpan(period) {
+    const re = /(20\d{2}|19\d{2})\s*[.\-\/]\s*(\d{1,2})(?:\s*[.\-\/]\s*(\d{1,2}))?/g;
+    const found = [];
+    let m;
+    while ((m = re.exec(String(period || ''))) && found.length < 2) found.push(m);
+    if (!found.length) return { label: cleanText(period), ratio: null, left: '' };
+    const ym = x => `${x[1]}.${String(x[2]).padStart(2, '0')}`;
+    const label = found.length > 1 ? `${ym(found[0])} – ${ym(found[1])}` : ym(found[0]);
+    if (found.length < 2) return { label, ratio: null, left: '' };
+    const [a, b] = found;
+    const start = new Date(+a[1], +a[2] - 1, a[3] ? +a[3] : 1);
+    const end = b[3] ? new Date(+b[1], +b[2] - 1, +b[3], 23, 59, 59) : new Date(+b[1], +b[2], 0, 23, 59, 59);
+    if (!(end > start)) return { label, ratio: null, left: '' };
+    const now = Date.now();
+    const ratio = Math.min(1, Math.max(0, (now - start) / (end - start)));
+    const months = Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24 * 30.44)));
+    let left;
+    if (now < start) left = '시작 전';
+    else if (months === 0) left = '종료 임박';
+    else if (months < 12) left = `${months}개월 남음`;
+    else left = (months % 12) ? `${Math.floor(months / 12)}년 ${months % 12}개월 남음` : `${months / 12}년 남음`;
+    return { label, ratio, left };
+}
+
 function createProjectElement(project) {
     const projectDiv = document.createElement('div');
     projectDiv.className = project.type === 'current' ? 'project-item' : 'project-item past-item';
@@ -363,24 +416,33 @@ function createProjectElement(project) {
     const deleteId = project.firebaseKey || project.id;
     const esc = (typeof escHtml === 'function') ? escHtml : (s) => (s == null ? '' : String(s));
 
+    const nm = splitProjectName(project.name);
+    const fd = splitFunding(project.funding);
+    const sp = projectSpan(project.period);
+    const desc = cleanText(project.description);
+    const isCurrent = project.type === 'current';
+    const pct = sp.ratio == null ? null : Math.round(sp.ratio * 100);
+    const agenciesHtml = fd.agencies.length
+        ? `<p class="project-funding">${fd.agencies.map(a => `<span class="pf-agency">${esc(a)}</span>`).join('<span class="pf-sep" aria-hidden="true">›</span>')}</p>`
+        : '';
+
     projectDiv.innerHTML = `
         <div class="project-content">
             <div class="project-header">
                 <div class="project-info">
-                    <h3 class="project-name">
-                        ${esc(project.name)}
-                    </h3>
-                    <p class="project-period">
-                        <i class="far fa-calendar-alt"></i> 연구기간: ${esc(project.period)}
-                    </p>
-                    <p class="project-funding">
-                        <strong>Funding:</strong> ${esc(project.funding)}
-                    </p>
-                    ${project.description ? `
-                        <p class="project-desc">
-                            <strong>주요내용:</strong> ${esc(project.description)}
-                        </p>
-                    ` : ''}
+                    <div class="project-topline">
+                        ${nm.id ? `<span class="project-id">${esc(nm.id)}</span>` : ''}
+                        <span class="project-period">${esc(sp.label)}</span>
+                    </div>
+                    <h3 class="project-name">${esc(nm.title)}</h3>
+                    ${agenciesHtml}
+                    ${desc ? `<p class="project-desc" title="${esc(desc)}">${esc(desc)}</p>` : ''}
+                    ${isCurrent && fd.participants ? `<p class="project-partners"><span>참여기관</span> ${esc(fd.participants)}</p>` : ''}
+                    ${isCurrent && pct != null ? `
+                    <div class="project-progress" title="과제 기간 ${pct}% 경과">
+                        <span class="project-progress-track" role="progressbar" aria-label="과제 기간 경과율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="project-progress-fill" style="width:${pct}%"></span></span>
+                        <span class="project-progress-label">${esc(sp.left)}</span>
+                    </div>` : ''}
                 </div>
                 <div class="project-actions" style="display: none;">
                     <button class="edit-project-btn" onclick="editProject('${project.id}', '${project.type}')" style="display: none;">
