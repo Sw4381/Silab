@@ -56,7 +56,7 @@ Silab/
 ## 페이지별 역할
 
 - **index**: 메인 이미지 슬라이더 + 주요 연구분야 카드 + ⚠**건수·통계(구성원 수·논문 수·특허 수 등)는 홈에 표시하지 않는다(2026-11 교수님 지시)** — 히어로의 '연구실 현황' 콘솔(관제 테마에서만 보임, `renderHeroLog`)도 연구 분야·최근 수상·최근 착수 과제 목록만 보여준다 + **최근 논문 3건**(**`publications/sci`만** — 2026-11 요청으로 KCI/학회 제외 — Publication 페이지와 같은 `publicationId` 숫자 내림차순으로 정렬한 상위 3건 — ⚠논문엔 `year` 필드가 없으니 year로 정렬하지 말 것, 연도 표시는 저널란의 `(2026.11)` 표기에서 추출) + **진행 중인 프로젝트**(`current projects` 전부, 과제 번호 `[PJ53]`/`[P52]` 내림차순 — 새 과제엔 `displayOrder`가 없어 그걸로 정렬하면 맨 아래에 붙음).
-- **members**: 교수/학생 프로필 (사진, 소속, 연구분야)
+- **members**: 교수/학생 프로필 (사진, 소속, 연구분야). **카드(2026-11 정리)**: 이름 `이선우(Seon Woo Lee)` 는 `splitName()` 으로 한글/영문 두 줄, 학위 칸 `석사과정 (2023.6~), Silab 6대 랩장` 은 `parseDegree()` 가 기간(`2023.6 ~`)·비고·**'N대 랩장' 배지**로 나눈다. 직책이 섹션 기본값(`SECTION_ROLE`: 박사/석사/학사과정)과 같으면 카드에서 생략(섹션 제목이 말해 줌), 파트타임은 직책 표시. 연구분야는 쉼표로 나눠 칩 여러 개. 라벨·아이콘('직책/연구분야/학위')은 없앰. 졸업생은 이름·기간·진로 2단 목록. 입력 형식을 바꾸면 두 함수도 맞출 것.
 - **research**: 연구 주제 상세 설명
 - **projects**: 연구과제/프로젝트 목록 (연도별)
 - **Publication**: 논문 목록 (SCI/KCI 등 구분). **논문 1장 요약([Summary])**: 2026-11 요청으로 2025년~ SCIE 논문은 목록에 `[Summary]` 링크가 뜨고, 클릭하면 **현재 화면 위 모달(iframe)** 로 `Publication/summary/P###.html` 이 열린다(단독 URL로도 열림, 모달 상단에 새 탭 열기 버튼). 요약 페이지는 정적 HTML(공통 `summary/summary.css`, 그림은 `summary/img/`)이고 **`Publication.js` 의 `SUMMARY_PAGES` 목록에 번호가 있는 논문만** 링크가 표시됨 → 새 요약은 `P229.html` 을 복사해 내용만 바꾸고 목록에 번호 추가. Summary 가 있는 논문은 예전 `project page` 링크(`projectUrl`/`PROJECT_PAGE_MAP`)를 표시하지 않는다. P229 는 교수님이 주신 PDF 요약을 옮긴 것, 나머지(P187·P196·P212·P190)는 공개 원문 기반 AI 초안(하단에 '저자 검토 전 초안' 표기).
@@ -95,6 +95,7 @@ Silab/
 ### 공통
 - `common.css`는 모든 페이지에서 공유하므로 변경 시 전체 페이지 영향 확인
 - **테마 2종(2026-11)**: 공개 페이지(홈·Members·Research·Projects·과제 상세·Publications·Other Activities·News)는 `<head>` 끝에서 **`/theme-console.css`**(보안 관제 화면풍: 남색 밤바탕+격자, 강조 하늘색, 조준선 꺾쇠)를, 로그인 전용 도구(labnote·performance·member-/team-performance·roster)는 **`/theme-work.css`**(같은 어두운 상단 메뉴·푸터 + 흰 작업 영역, 교수님이 직접 보는 화면이라 **가시성 우선**: 글자 크게·대비 높게·선택 상태는 색 채움)를 각 페이지 css **뒤에** 불러온다. 새 페이지를 만들면 성격에 맞는 테마 링크를 같은 위치에 넣을 것. 링크를 지우면 테마 이전 모습으로 돌아간다.
+- **테마 밖 페이지**: 논문 요약(`Publication/summary/summary.css`)은 끝부분 `@media screen` 블록으로 관제 톤(인쇄는 원래 밝은 스타일), 일괄 업로드 도구(`batch_upload`)는 페이지 안 `<style>` 로 업무 도구 톤(공통 CSS 는 `.card` 등 클래스가 겹쳐 넣지 않음). **`index_preview` 는 예전 홈 시안(건수 통계 막대 포함)이라 2026-11부터 `/index.html` 로 넘긴다** — 시안 코드는 보존, `<head>` 맨 위 두 줄을 지우면 되살아남.
 - **밝은 디자인 보관본**: 관제 테마 적용 직전 상태는 git 태그 **`light-design`** (`git show light-design`, 필요하면 `git checkout light-design -- <파일>`).
 - Firebase 설정값(apiKey 등)은 `index.js` 최상단에 있으며, 모든 `.js` 파일에 동일하게 존재
 - Firebase SDK는 v8 compat 방식 사용 — `firebase.database()`, `firebase.auth()` 형태 유지

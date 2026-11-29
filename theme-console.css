@@ -527,35 +527,58 @@ footer {
     border: 1px solid var(--c-line);
 }
 
+/* 교수 소개는 상자 없이 글로, 학생 카드만 어두운 면 */
 .professor-card,
 .professor-history,
 .professor-history .text-box,
 .professor-history .research-desc,
-.student-item,
-.student-card,
-.alumni-entry,
-.graduates-text {
+.graduates-text,
+.alumni-entry {
+    background: transparent !important;
+    border-color: var(--c-line) !important;
+    box-shadow: none !important;
+}
+
+.professor-card h3 { color: #ffffff; }
+.professor-card p,
+.professor-history .text-box { color: var(--c-text-2) !important; }
+.professor-history h3 { color: #ffffff; }
+.professor-history h3 i { color: var(--c-accent); }
+.professor-card img { border-color: var(--c-line-strong); }
+
+.student-item {
     background: rgba(19, 36, 63, 0.7) !important;
     border-color: var(--c-line) !important;
     box-shadow: none !important;
-    color: var(--c-text-2);
 }
 
-.text-box { color: var(--c-text-2) !important; }
-.student-name,
+.student-item:hover { border-color: rgba(108, 196, 255, 0.55) !important; }
+.student-item .student-photo { border-color: var(--c-line-strong); }
+
+.sn-ko,
 .alumni-name { color: #ffffff !important; }
-.detail-label { color: var(--c-muted) !important; }
-.detail-value,
-.detail-value.degree,
+.sn-en { color: var(--c-muted) !important; }
+
+.research-chip {
+    background: var(--c-accent-dim);
+    color: var(--c-accent);
+    border-color: rgba(108, 196, 255, 0.3);
+}
+
+.student-meta,
 .alumni-info { color: var(--c-text-2) !important; }
+.sm-role { color: #ffffff; }
+.sm-period,
 .alumni-year { color: var(--c-accent) !important; font-family: var(--font-mono); }
 
-.research-tag,
-.student-item .detail-value.Re {
-    background: var(--c-accent-dim) !important;
-    color: var(--c-accent) !important;
-    border-color: rgba(108, 196, 255, 0.3) !important;
+.sm-badge {
+    color: var(--c-alert);
+    border-color: rgba(242, 179, 61, 0.45);
+    background: rgba(242, 179, 61, 0.1);
 }
+
+.section-title { color: #ffffff; }
+.section-title .st-kr { color: var(--c-muted); }
 
 /* ---------- Research ---------- */
 .research-slide {

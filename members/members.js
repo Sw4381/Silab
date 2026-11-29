@@ -135,7 +135,7 @@ function renderProfessorSection(p) {
     const section = document.getElementById('professor-section');
     if (!section) return;
     section.innerHTML = `
-        <h2 class="professor-title section-title">Professor</h2>
+        <h2 class="professor-title section-title">Professor <span class="st-kr">지도교수</span></h2>
         <div class="professor-content">
             <div class="professor-card">
                 <img src="${p.photo || './members_img/tjlee.jpg'}" alt="Professor Photo" onerror="this.src='./members_img/tjlee.jpg'">
@@ -292,6 +292,38 @@ function renderStudentSection(section, members) {
     });
 }
 
+// ---- 카드 표시용 정리 ----
+// '이선우(Seon Woo Lee)' → 한글 이름 / 영문 이름
+function splitName(name) {
+    const m = String(name || '').match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    return m ? { ko: m[1], en: m[2] } : { ko: String(name || ''), en: '' };
+}
+
+// 학위 칸 '석사과정 (2023.6~), Silab 6대 랩장' → 기간 '2023.6 ~' + 비고 'Silab 6대 랩장'.
+// 직책 단어(role)는 따로 보여주거나 섹션 제목과 같아 생략하므로 비고에서 뺀다.
+function parseDegree(degree, role) {
+    let text = String(degree || '');
+    let period = '';
+    const pm = text.match(/\(?\s*(\d{4}(?:\.\d{1,2})?)\s*~\s*(\d{4}(?:\.\d{1,2})?)?\s*\)?/);
+    if (pm) {
+        period = pm[1] + ' ~' + (pm[2] ? ' ' + pm[2] : '');
+        text = text.replace(pm[0], ' ');
+    }
+    if (role) text = text.replace(role, ' ');
+    const parts = text.replace(/^[\s,·]+|[\s,·]+$/g, '').split(/\s*,\s*/).map(t => t.trim()).filter(Boolean);
+    // 'Silab 6대 랩장', 'Silab 3대랩장' 같은 역할은 배지로 따로 ('6대 랩장')
+    const badges = [], rest = [];
+    parts.forEach(t => {
+        const bm = t.match(/(\d+\s*대)\s*랩장/);
+        if (bm) badges.push(bm[1].replace(/\s+/g, '') + ' 랩장');
+        else rest.push(t);
+    });
+    return { period, note: rest.join(', '), badges };
+}
+
+// 섹션별 기본 직책: 같으면 카드에서 생략 (섹션 제목이 이미 말해 줌)
+const SECTION_ROLE = { phd: '박사과정', ms: '석사과정', bs: '학사과정' };
+
 function createStudentCard(section, key, member) {
     const div = document.createElement('div');
     div.className = 'student-item';
@@ -315,21 +347,17 @@ function createStudentCard(section, key, member) {
     // 파트타임: 사진(공간 포함)·연구분야 없이 간단하게 (이름 + 직책/학위만, 빈 항목은 생략)
     if (section === 'parttime') {
         div.classList.add('student-item--simple');
-        const rows = [];
-        if (member.role) rows.push(`
-                <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-id-badge"></i> 직책</span>
-                    <span class="detail-value">${escHtml(member.role)}</span>
-                </div>`);
-        if (member.degree) rows.push(`
-                <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-graduation-cap"></i> 학위</span>
-                    <span class="detail-value degree">${escHtml(member.degree)}</span>
-                </div>`);
+        const nm = splitName(member.name);
+        const dg = parseDegree(member.degree, member.role);
         div.innerHTML = `
         <div class="student-info">
-            <div class="student-name">${escHtml(member.name)}</div>
-            ${rows.length ? `<div class="student-details">${rows.join('')}</div>` : ''}
+            <div class="student-name"><span class="sn-ko">${escHtml(nm.ko)}</span>${nm.en ? `<span class="sn-en">${escHtml(nm.en)}</span>` : ''}</div>
+            <div class="student-meta">
+                ${member.role ? `<span class="sm-role">${escHtml(member.role)}</span>` : ''}
+                ${dg.period ? `<span class="sm-period">${escHtml(dg.period)}</span>` : ''}
+                ${dg.note ? `<span class="sm-note">${escHtml(dg.note)}</span>` : ''}
+                ${dg.badges.map(b => `<span class="sm-badge">${escHtml(b)}</span>`).join('')}
+            </div>
             ${actionsHtml}
         </div>
     `;
@@ -337,23 +365,21 @@ function createStudentCard(section, key, member) {
     }
 
     const photoSrc = member.photo || './members_img/f4.png';
+    const nm = splitName(member.name);
+    const dg = parseDegree(member.degree, member.role);
+    const showRole = member.role && member.role !== SECTION_ROLE[section];
+    // 연구분야는 쉼표로 여러 개를 적은 경우 칩을 나눈다
+    const tags = String(member.research || '').split(',').map(t => t.trim()).filter(Boolean);
     div.innerHTML = `
         <img src="${escHtml(photoSrc)}" class="student-photo" alt="${escHtml(member.name)}" loading="lazy" onerror="this.src='./members_img/f4.png'">
         <div class="student-info">
-            <div class="student-name">${escHtml(member.name)}</div>
-            <div class="student-details">
-                <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-id-badge"></i> 직책</span>
-                    <span class="detail-value">${escHtml(member.role)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-flask"></i> 연구분야</span>
-                    <span class="detail-value Re">${escHtml(member.research)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-graduation-cap"></i> 학위</span>
-                    <span class="detail-value degree">${escHtml(member.degree)}</span>
-                </div>
+            <div class="student-name"><span class="sn-ko">${escHtml(nm.ko)}</span>${nm.en ? `<span class="sn-en">${escHtml(nm.en)}</span>` : ''}</div>
+            ${tags.length ? `<div class="student-tags">${tags.map(t => `<span class="research-chip">${escHtml(t)}</span>`).join('')}</div>` : ''}
+            <div class="student-meta">
+                ${showRole ? `<span class="sm-role">${escHtml(member.role)}</span>` : ''}
+                ${dg.period ? `<span class="sm-period">${escHtml(dg.period)}</span>` : ''}
+                ${dg.note ? `<span class="sm-note">${escHtml(dg.note)}</span>` : ''}
+                ${dg.badges.map(b => `<span class="sm-badge">${escHtml(b)}</span>`).join('')}
             </div>
             ${actionsHtml}
         </div>
@@ -389,8 +415,8 @@ function renderAlumniSection(alumni) {
 
         p.innerHTML = `
             <span class="alumni-name">${escHtml(alum.name)}</span>
-            <span class="alumni-year">${escHtml(alum.period)}</span>
-            <span class="alumni-info">, ${escHtml(alum.info)}</span>
+            <span class="alumni-year">${escHtml(String(alum.period || '').replace(/[()]/g, '').replace('~', ' ~ '))}</span>
+            <span class="alumni-info" title="${escHtml(alum.info)}">${escHtml(alum.info)}</span>
             ${editBtn}${deleteBtn}
         `;
         container.appendChild(p);

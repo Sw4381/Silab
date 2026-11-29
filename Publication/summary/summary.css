@@ -136,3 +136,118 @@ a { color: var(--ps-navy-2); }
     .ps { max-width: none; padding: 0; }
     .ps-grid { grid-template-columns: 27fr 33fr 40fr; }
 }
+
+/* =====================================================================
+   관제 화면풍 톤 (2026-11) — 공개 페이지(theme-console.css)와 맞춤.
+   화면에서만 적용하고(@media screen), 인쇄할 때는 위의 밝은 원래 스타일이 그대로 나온다.
+   그림(논문 도식)은 흰 바탕 이미지라 흰 판 위에 그대로 둔다.
+   ===================================================================== */
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+@media screen {
+    body.ps-body {
+        --c-bg: #0a1426;
+        --c-surface: #0f1d35;
+        --c-surface-2: #13243f;
+        --c-line: rgba(148, 178, 224, 0.18);
+        --c-text: #e3eaf5;
+        --c-text-2: #a9b8cf;
+        --c-muted: #8293ae;
+        --c-accent: #6cc4ff;
+        --c-alert: #f2b33d;
+        background-color: var(--c-bg);
+        background-image:
+            linear-gradient(rgba(148, 178, 224, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 178, 224, 0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        color: var(--c-text-2);
+        font-family: 'Paperlogy', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+    body.ps-body a { color: var(--c-accent); }
+
+    .ps-head { border-bottom-color: var(--c-accent); }
+    .ps-title { color: #ffffff; }
+    .ps-title-en,
+    .ps-meta { color: var(--c-muted); }
+    .ps-meta b { color: var(--c-text); }
+    .ps-meta > span + span::before { color: #4a5d7a; }
+    .ps-badge {
+        background: rgba(108, 196, 255, 0.14);
+        color: var(--c-accent);
+        border: 1px solid rgba(108, 196, 255, 0.35);
+    }
+
+    .ps-core {
+        background: var(--c-surface);
+        border: 1px solid var(--c-line);
+        border-left: 3px solid var(--c-accent);
+        border-radius: 3px;
+        color: var(--c-text);
+    }
+    .ps-core-tag { color: var(--c-accent); }
+    .ps-core .hl { color: var(--c-alert); }
+
+    .ps-kpi {
+        background: var(--c-surface);
+        border-color: var(--c-line);
+        border-radius: 3px;
+    }
+    .ps-kpi b {
+        color: var(--c-accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+    .ps-kpi span { color: var(--c-muted); }
+
+    .ps-sec h2 {
+        color: #ffffff;
+        background: rgba(108, 196, 255, 0.08);
+        border-left-color: var(--c-accent);
+    }
+    .ps-sec h2 small { color: var(--c-muted); }
+
+    .ps-list li::marker { color: #4a5d7a; }
+    .ps-list b { color: var(--c-text); }
+    .ps-list .hl { color: var(--c-alert); }
+
+    .ps-table th { background: var(--c-surface-2); color: var(--c-text); }
+    .ps-table th,
+    .ps-table td { border-bottom-color: var(--c-line); }
+    .ps-table td:first-child { color: var(--c-text); }
+    .ps-table tr.ps-ours td { background: rgba(242, 179, 61, 0.08); }
+    .ps-table tr.ps-ours td:first-child { color: var(--c-alert); }
+
+    .ps-bar-track { background: rgba(148, 178, 224, 0.16); }
+    .ps-bar-fill { background: var(--c-accent); }
+    .ps-bar-fill.base { background: #4a5d7a; }
+    .ps-bar b { color: var(--c-text); }
+    .ps-results .cmp.up { color: #63c2a0; }
+    .ps-results .cmp.down { color: #ff8a96; }
+    .ps-results .cmp.eq,
+    .ps-results .who,
+    .ps-fine { color: var(--c-muted); }
+
+    .ps-fig { border-color: var(--c-line); border-radius: 3px; }
+    .ps-fig figcaption { color: var(--c-muted); background: var(--c-surface); margin: 6px -6px -6px; padding: 5px 6px; }
+
+    .ps-callout {
+        background: rgba(242, 179, 61, 0.08);
+        border-color: rgba(242, 179, 61, 0.35);
+        border-left-color: var(--c-alert);
+        color: var(--c-text-2);
+    }
+    .ps-callout b:first-child { color: var(--c-alert); }
+    .ps-callout.blue {
+        background: rgba(108, 196, 255, 0.08);
+        border-color: rgba(108, 196, 255, 0.3);
+        border-left-color: var(--c-accent);
+    }
+    .ps-callout.blue b:first-child { color: var(--c-accent); }
+
+    .ps-foot { border-top-color: var(--c-line); color: var(--c-muted); }
+    .ps-foot .ai-note { color: var(--c-alert); }
+}

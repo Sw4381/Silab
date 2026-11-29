@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="/common.css?v=37">
     <!-- 멤버 페이지 전용 CSS 파일 연결 -->
-    <link rel="stylesheet" href="/members/members.css?v=31">
+    <link rel="stylesheet" href="/members/members.css?v=35">
     <!-- photo.css - admin-panel, auth-section, login-modal 등 공통 스타일 -->
     <link rel="stylesheet" href="/photo/photo.css?v=31">
 
@@ -18,7 +18,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <!-- 보안 관제 화면풍 테마: 이 줄을 지우면 밝은 디자인으로 돌아간다 -->
-    <link rel="stylesheet" href="/theme-console.css?v=11">
+    <link rel="stylesheet" href="/theme-console.css?v=12">
 </head>
 <body>
     <!-- 헤더 -->
@@ -248,31 +248,31 @@
 
             <!-- 박사과정 섹션 -->
             <section class="members-section hidden section-base">
-                <h2 class="section-title"><i class="fas fa-user-graduate"></i> Ph.D. Students</h2>
+                <h2 class="section-title"><i class="fas fa-user-graduate"></i> Ph.D. Students <span class="st-kr">박사과정</span></h2>
                 <div class="student-list" id="phd-list"></div>
             </section>
 
             <!-- 석사과정 섹션 -->
             <section class="members-section hidden section-base">
-                <h2 class="section-title"><i class="fas fa-user-tie"></i> M.S. Students</h2>
+                <h2 class="section-title"><i class="fas fa-user-tie"></i> M.S. Students <span class="st-kr">석사과정</span></h2>
                 <div class="student-list" id="ms-list"></div>
             </section>
 
             <!-- 학사과정 섹션 -->
             <section class="members-section hidden section-base">
-                <h2 class="section-title"><i class="fas fa-user"></i> B.S. Students</h2>
+                <h2 class="section-title"><i class="fas fa-user"></i> B.S. Students <span class="st-kr">학사과정</span></h2>
                 <div class="student-list" id="bs-list"></div>
             </section>
 
             <!-- 파트타임 섹션 -->
             <section class="members-section hidden section-base">
-                <h2 class="section-title"><i class="fas fa-user-clock"></i> Part-time</h2>
+                <h2 class="section-title"><i class="fas fa-user-clock"></i> Part-time <span class="st-kr">파트타임</span></h2>
                 <div class="student-list" id="parttime-list"></div>
             </section>
 
             <!-- 졸업생 섹션 -->
             <section class="graduates-section hidden section-base">
-                <h2 class="section-title"><i class="fas fa-award"></i> Alumni</h2>
+                <h2 class="section-title"><i class="fas fa-award"></i> Alumni <span class="st-kr">졸업생</span></h2>
                 <div class="graduates-text" id="alumni-list"></div>
             </section>
 
@@ -301,6 +301,6 @@
 
     <script src="/config.js?v=30"></script>
     <script src="/common.js?v=41"></script>
-    <script src="/members/members.js?v=32"></script>
+    <script src="/members/members.js?v=33"></script>
 </body>
 </html>

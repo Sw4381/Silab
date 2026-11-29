@@ -227,10 +227,43 @@
         .manage-filter select, .manage-filter input { width: auto; padding: 6px 10px; font-size: 0.85rem; }
         #manageCount { font-size: 0.85rem; color: #6c757d; }
     </style>
+    <!-- 업무 도구 톤(theme-work.css 와 같은 색·서체). 공통 CSS 는 .card 등 클래스가 겹쳐 넣지 않음 -->
+    <style>
+        @font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+        @font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+        body {
+            font-family: 'Paperlogy', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background-color: #eef2f7;
+            background-image:
+                linear-gradient(rgba(18, 39, 74, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 39, 74, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            color: #10203a;
+        }
+        input, select, button { font-family: inherit; }
+        h1 { color: #10203a; font-weight: 700; }
+        h1::before { content: '>'; color: #0a6cbf; font-family: Consolas, monospace; font-weight: 400; margin-right: 0.4em; }
+        .desc { color: #4a5970; }
+        .card { border: 1px solid #d3dce8; border-radius: 8px; box-shadow: 0 1px 2px rgba(16, 32, 58, 0.05); }
+        .card h2 { color: #10203a; border-bottom-color: #d3dce8; }
+        label { color: #10203a; }
+        input:focus, select:focus { outline: none; border-color: #0a6cbf; box-shadow: 0 0 0 3px rgba(10, 108, 191, 0.15); }
+        .btn { border-radius: 5px; }
+        .btn-primary { background: #0a6cbf; }
+        th { background: #e9eff7; color: #10203a; }
+        .pick-area:hover { border-color: #0a6cbf; }
+        .progress-bar-fill { background: #0a6cbf; }
+        .log-box { background: #0a1426; color: #a9b8cf; border-radius: 6px; }
+        .log-info { color: #6cc4ff; }
+        .stat { background: #ffffff; border: 1px solid #d3dce8; border-radius: 6px; }
+        .stat .num { color: #08579b; font-variant-numeric: tabular-nums; }
+        .manage-card { border: 1px solid #d3dce8; box-shadow: none; border-radius: 6px; }
+    </style>
 </head>
 <body>
 <div class="wrap">
-    <h1>🗂️ 사진 일괄 업로드 도구</h1>
+    <h1>사진 일괄 업로드 도구</h1>
     <p class="desc">
         <strong>activity_img</strong> 폴더를 선택하면 파일명에서 날짜·제목을 자동 추출하고<br>
         Cloudinary + Firebase에 일괄 업로드합니다. (관리자 로그인 필요)
