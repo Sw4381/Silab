@@ -1027,17 +1027,22 @@ function setupEventListeners() {
 
 // ==================== 스크롤 애니메이션 ====================
 function setupScrollAnimation() {
+    // 예전엔 스크롤 이벤트마다 모든 섹션의 위치를 다시 쟀다(getBoundingClientRect) → 스크롤이 무거웠음.
+    // 화면에 들어오면 한 번 'visible' 을 붙이고 관찰을 끝낸다.
     const hiddenElements = document.querySelectorAll(".hidden");
-    const handleScroll = () => {
-        hiddenElements.forEach(element => {
-            const elementTop = element.getBoundingClientRect().top;
-            const windowHeight = window.innerHeight;
-            if (elementTop < windowHeight - 50) element.classList.add("visible");
-            else element.classList.remove("visible");
+    if (!('IntersectionObserver' in window)) {
+        hiddenElements.forEach(el => el.classList.add("visible"));
+        return;
+    }
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                io.unobserve(entry.target);
+            }
         });
-    };
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
+    }, { rootMargin: '0px 0px -50px 0px' });
+    hiddenElements.forEach(el => io.observe(el));
 }
 
 // ==================== 섹션 토글(기존 유지) ====================
@@ -1191,12 +1196,27 @@ function sortYearsDesc(years) {
 }
 
 // -------------------- 카드 생성 공통(카테고리/년도 동일 카드 스타일 사용) --------------------
+// ---- 사진 크기 (2026-11 성능) ----
+// 업로드 원본(6000×4000, 장당 ~5MB)을 82~164px 썸네일에 그대로 쓰던 탓에 사진 탭이 매우 무거웠다.
+// Cloudinary 주소의 '/image/upload/' 뒤에 변환을 넣어 필요한 크기만 받는다 (원본은 그대로 보존).
+// 이미 변환이 들어간 주소나 Cloudinary 가 아닌 주소는 손대지 않는다.
+const CLD_THUMB = 'c_fill,g_auto,w_480,h_480,q_auto,f_auto';     // 연도·카테고리 카드
+const CLD_CARD = 'c_fill,g_auto,w_640,h_480,q_auto,f_auto';      // 갤러리 사진 카드
+const CLD_VIEW = 'c_limit,w_1920,h_1920,q_auto,f_auto';          // 크게 보기 창
+function cldImg(url, transform) {
+    const u = String(url || '');
+    const m = u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/);
+    if (!m) return u;
+    if (/^[a-z]{1,3}_[^/]*\//.test(m[2]) && !/^v\d+\//.test(m[2])) return u;   // 이미 변환 있음
+    return m[1] + transform + '/' + m[2];
+}
+
 function createThumbImgs(list, count = CATEGORY_THUMB_COUNT, altPrefix = "") {
     const thumbs = list.slice(0, count);
     const imgs = [];
     for (let i = 0; i < count; i++) {
         const t = thumbs[i] || thumbs[0];
-        if (t) imgs.push(`<img src="${t.src}" alt="${altPrefix} 대표사진" loading="lazy">`);
+        if (t) imgs.push(`<img src="${cldImg(t.src, CLD_THUMB)}" alt="${altPrefix} 대표사진" loading="lazy" decoding="async">`);
     }
     return imgs.join("");
 }
@@ -1290,7 +1310,7 @@ function createPhotoItemElement(photo) {
 
     div.innerHTML = `
         <div class="photo-card">
-            <img src="${photo.src}" alt="${photo.title}" loading="lazy">
+            <img src="${cldImg(photo.src, CLD_CARD)}" alt="${photo.title}" loading="lazy" decoding="async">
             <div class="photo-overlay">
                 <div class="photo-info">
                     <h4>${photo.title}</h4>
@@ -1469,7 +1489,7 @@ function initPhotoModal() {
         const photo = activeList[activeModalIndex];
 
         if (modalImage) {
-            modalImage.src = photo.src;
+            modalImage.src = cldImg(photo.src, CLD_VIEW);   // 원본 대신 화면 크기(최대 1920px)
             modalImage.alt = photo.title || "사진";
         }
         if (modalTitle) modalTitle.textContent = photo.title || "";
