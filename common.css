@@ -413,6 +413,26 @@ footer {
     white-space: nowrap;
 }
 
+/* 가천대학교 로고 (2026-11): 어두운 푸터에서 보이도록 흰색 단색으로, 누르면 학교 홈페이지 */
+.footer-univ {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.82;
+    transition: opacity 0.2s ease;
+}
+
+.footer-univ:hover {
+    opacity: 1;
+    text-decoration: none;
+}
+
+.footer-univ img {
+    display: block;
+    height: 34px;
+    width: auto;
+    filter: brightness(0) invert(1);
+}
+
 footer a {
     color: #ffffff;
     text-decoration: none;
