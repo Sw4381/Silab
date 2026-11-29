@@ -319,8 +319,11 @@
     box-shadow: 0 8px 28px rgba(22, 45, 85, 0.13);
 }
 
+/* 카드 색은 --rc 하나로 헤더와 목록 기호에 같이 쓴다 (아래 data-color 매핑) */
+.research-card { --rc: #005792; }
+
 .card-header {
-    background: linear-gradient(135deg, #005792, #0077be);
+    background: var(--rc);
     padding: 1.1rem 1.2rem 0.9rem;
     text-align: center;
 }
@@ -356,19 +359,25 @@
     position: relative;
     font-size: 0.9rem;
     color: #444;
-    transition: all 0.2s ease;
 }
 
 .research-list li:last-child { border-bottom: none; }
-.research-list li::before { content: '🔬'; position: absolute; left: 0; top: 0.5rem; }
-.research-list li:hover { background: #f8f9fa; padding-left: 2rem; border-radius: 5px; }
+/* 이모지(OS마다 모양이 다름) 대신 카드 색의 작은 사각 기호 */
+.research-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 1.05em;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--rc);
+}
 
-.research-card[data-color="blue"]  .card-header { background: linear-gradient(135deg, #005792, #0077be); }
-.research-card[data-color="red"]   .card-header { background: linear-gradient(135deg, #b91c1c, #dc2626); }
-.research-card[data-color="green"] .card-header { background: linear-gradient(135deg, #166534, #16a34a); }
-.research-card[data-color="blue"]  .research-list li::before { content: '🔬'; }
-.research-card[data-color="red"]   .research-list li::before { content: '🛡️'; }
-.research-card[data-color="green"] .research-list li::before { content: '📋'; }
+/* 빨강·초록은 경고·성공 신호로 읽히지 않도록 채도를 낮춘 깊은 톤으로 (관리자 선택값은 그대로) */
+.research-card[data-color="blue"]  { --rc: #005792; }
+.research-card[data-color="red"]   { --rc: #8a2f3c; }
+.research-card[data-color="green"] { --rc: #2c5e50; }
 
 /* ===================== RECENT PUBLICATIONS ===================== */
 .pub-grid {
@@ -493,15 +502,42 @@
 
 .project-feed-meta i { margin-right: 4px; opacity: 0.65; }
 
-.project-status {
+/* 과제 기간 경과율: 남은 기간 글자 + 얇은 막대 */
+.project-progress {
     flex-shrink: 0;
-    background: #dcfce7;
-    color: #166534;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 12px;
-    letter-spacing: 0.03em;
+    width: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.project-progress-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #4a5d78;
+    white-space: nowrap;
+}
+
+.project-progress-track {
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: #e3e9f2;
+    overflow: hidden;
+}
+
+.project-progress-fill {
+    display: block;
+    height: 100%;
+    background: #24488c;
+}
+
+@media (max-width: 600px) {
+    .project-feed-item { flex-wrap: wrap; gap: 10px; }
+    .project-feed-name { white-space: normal; }
+    .project-progress { width: 100%; align-items: flex-start; }
 }
 
 /* ===================== SECTION MORE LINK ===================== */
@@ -589,7 +625,7 @@
 }
 
 @media (max-width: 768px) {
-    .hero-section  { height: 72vh; }
+    .hero-section  { height: 72vh; margin-top: 0; } /* 모바일 헤더는 sticky라 고정 헤더 높이만큼 띄울 필요 없음 */
     .stats-inner   { flex-wrap: wrap; gap: 12px 0; justify-content: center; }
     .stat-num      { font-size: 1.5rem; }
     .stat-label    { font-size: 0.66rem; }

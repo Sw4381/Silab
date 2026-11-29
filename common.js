@@ -171,6 +171,12 @@ function setupSessionTimeout() {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+    // 푸터 저작권 연도는 매년 손으로 고치지 않도록 올해로 자동 표시
+    var thisYear = String(new Date().getFullYear());
+    document.querySelectorAll('.footer-copy').forEach(function (el) {
+        el.textContent = el.textContent.replace(/©\s*\d{4}/, '© ' + thisYear);
+    });
+
     // 현재 페이지 자동 활성화 (탭으로 묶인 서브페이지는 부모 메뉴를 활성화)
     var currentPage = window.location.pathname.split('/').pop() || 'index.html';
     var navAlias = { 'member-performance.html': 'performance.html', 'team-performance.html': 'performance.html' };

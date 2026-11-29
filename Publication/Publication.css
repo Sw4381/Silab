@@ -1065,18 +1065,6 @@
 }
 
 @media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 10px;
-        padding: 12px 3%;
-    }
-
-    .auth-section {
-        margin-right: 0;
-    }
-
-    .container { padding-top: 140px; }
-
     .publication-section {
         padding: 18px 15px;
     }

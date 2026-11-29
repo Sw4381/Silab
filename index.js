@@ -561,6 +561,35 @@ function renderRecentPubs(pubs) {
     });
 }
 
+// 과제 기간 문자열에서 시작·종료일을 뽑아 경과율을 계산한다.
+// 표기가 제각각이다: '2026.07.01 ~ 2031.12.31', '2026.07.01 – 2029-06-30', '2026.04~2029.12', '2023.4 ~ 2027.12'
+// 종료일에 일이 없으면 그달 말일로 본다. 날짜 두 개를 못 찾으면 null.
+function projectProgress(period, now) {
+    const re = /(20\d{2})\s*[.\-\/]\s*(\d{1,2})(?:\s*[.\-\/]\s*(\d{1,2}))?/g;
+    const found = [];
+    let m;
+    while ((m = re.exec(String(period || ''))) && found.length < 2) found.push(m);
+    if (found.length < 2) return null;
+    const [s, e] = found;
+    const start = new Date(+s[1], +s[2] - 1, s[3] ? +s[3] : 1);
+    const end   = e[3] ? new Date(+e[1], +e[2] - 1, +e[3], 23, 59, 59)
+                       : new Date(+e[1], +e[2], 0, 23, 59, 59);
+    if (!(end > start)) return null;
+    const t = (now || new Date()).getTime();
+    const ratio = Math.min(1, Math.max(0, (t - start) / (end - start)));
+    // 남은 개월 수 (올림)
+    const monthsLeft = Math.max(0, Math.ceil((end - t) / (1000 * 60 * 60 * 24 * 30.44)));
+    let label;
+    if (t < start) label = '시작 전';
+    else if (monthsLeft === 0) label = '종료 임박';
+    else if (monthsLeft < 12) label = `${monthsLeft}개월 남음`;
+    else {
+        const y = Math.floor(monthsLeft / 12), mo = monthsLeft % 12;
+        label = mo ? `${y}년 ${mo}개월 남음` : `${y}년 남음`;
+    }
+    return { ratio, label };
+}
+
 function renderRecentProjects(curProj) {
     const container = document.getElementById('recentProjects');
     if (!container) return;
@@ -586,15 +615,23 @@ function renderRecentProjects(curProj) {
     items.forEach(proj => {
         const item = document.createElement('div');
         item.className = 'project-feed-item';
+        // 섹션 제목이 이미 '진행 중'이라 행마다 같은 배지·아이콘 대신 과제 기간 경과율을 보여준다
+        const prog = projectProgress(proj.period);
+        const pct  = prog ? Math.round(prog.ratio * 100) : 0;
         item.innerHTML = `
-            <div class="project-feed-icon"><i class="fas fa-flask"></i></div>
             <div class="project-feed-body">
                 <div class="project-feed-name">${escHtml(proj.name || '(제목 없음)')}</div>
                 <div class="project-feed-meta">
                     ${String(proj.period || '').trim() ? `<span><i class="fas fa-calendar"></i>${escHtml(String(proj.period).trim())}</span>` : ''}
                 </div>
             </div>
-            <span class="project-status">진행 중</span>
+            ${prog ? `
+            <div class="project-progress" title="과제 기간 ${pct}% 경과">
+                <span class="project-progress-label">${prog.label}</span>
+                <span class="project-progress-track" role="progressbar" aria-label="과제 기간 경과율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+                    <span class="project-progress-fill" style="width:${pct}%"></span>
+                </span>
+            </div>` : ''}
         `;
         container.appendChild(item);
     });

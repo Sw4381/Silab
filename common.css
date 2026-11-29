@@ -43,6 +43,28 @@
     --font-en: 'Inter', 'Segoe UI', Arial, sans-serif;
 }
 
+/* ==================== 키보드 포커스 ==================== */
+/* 마우스 클릭엔 안 보이고 Tab 이동 시에만 보이는 포커스 테두리 */
+:focus-visible {
+    outline: 2px solid var(--color-accent-mid);
+    outline-offset: 2px;
+}
+
+.navbar :focus-visible,
+footer :focus-visible {
+    outline-color: #ffffff;
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에겐 진입·호버 애니메이션을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 /* ==================== 기본 리셋 및 전체 스타일 ==================== */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -90,17 +112,22 @@ body {
     font-weight: 600;
     padding: 7px 12px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    transition: var(--card-transition);
+    background: transparent;
+    transition: background 0.2s ease, color 0.2s ease;
     white-space: nowrap;
     font-family: var(--font-en);
     letter-spacing: 0.01em;
 }
 
+/* 상단 메뉴는 글자만: 항목마다 붙은 아이콘은 의미가 맞지 않아 숨김 (드롭다운 화살표는 유지) */
+.menu > a > i,
+.menu .nav-drop-btn > i:not(.nav-drop-caret) {
+    display: none;
+}
+
 /* 호버: 반투명 강조 */
 .menu a:hover {
-    background: rgba(255, 255, 255, 0.28);
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.16);
 }
 
 /* 현재 페이지: 흰 배경 + 네이비 텍스트 */
@@ -535,14 +562,24 @@ footer a:hover {
 }
 
 @media (max-width: 768px) {
+    /* 모바일 헤더: 로고 왼쪽, 메뉴 버튼 오른쪽 한 줄. 펼친 메뉴는 그 아래 줄.
+       고정(fixed) 대신 sticky라 본문을 가리지 않아 위쪽 여백 보정이 필요 없다. */
     .navbar {
-        padding: 10px 3%;
+        padding: 8px 16px;
         flex-wrap: wrap;
-        position: relative;
+        flex-direction: row;
+        gap: 0;
+        position: sticky;
+        top: 0;
     }
 
-    .hamburger {
-        display: flex;
+    .logo { order: 0; }
+    .auth-section { order: 1; margin-left: auto; margin-right: 10px; }
+    .hamburger { order: 2; display: flex; }
+    .menu { order: 3; }
+
+    .container {
+        padding-top: 20px;
     }
 
     .menu {
@@ -594,10 +631,6 @@ footer a:hover {
         display: none;
     }
 
-    .auth-section {
-        margin-left: auto;
-    }
-
     .footer-inner {
         flex-direction: column;
         align-items: flex-start;
@@ -618,7 +651,6 @@ footer a:hover {
 @media (max-width: 576px) {
     .container {
         width: 98%;
-        padding-top: 70px;
     }
 
     .logo-picture {
