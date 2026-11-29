@@ -7,11 +7,12 @@
 
 /* ==================== 검색 카드 ==================== */
 .news-search-card {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    padding: 22px 24px;
-    margin-bottom: 20px;
+    background: var(--bg-white, #fff);
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 4px;
+    box-shadow: none;
+    padding: 20px 22px;
+    margin-bottom: 18px;
 }
 
 .news-search-form {
@@ -62,19 +63,23 @@
 }
 
 .news-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     padding: 0 22px;
-    border: none;
-    border-radius: 8px;
-    background: #005792;
-    color: white;
+    border: 1px solid var(--color-primary, #005792);
+    border-radius: 4px;
+    background: var(--color-primary, #005792);
+    color: #fff;
     font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
     white-space: nowrap;
 }
 
 .news-search-btn:hover {
-    background: #00436f;
+    filter: brightness(1.1);
 }
 
 /* ==================== 키워드 채널 칩 ==================== */
@@ -90,41 +95,43 @@
 }
 
 .news-kw-chip {
-    padding: 6px 14px;
-    border: 1px solid #dbe7f3;
-    border-radius: 20px;
-    background: #f4f9fe;
-    color: #2c5aa0;
-    font-size: 0.85rem;
+    padding: 5px 12px;
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-light, #4f5d71);
+    font-size: 0.84rem;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
     user-select: none;
 }
 
 .news-kw-chip:hover {
-    background: #e3f0fc;
-    border-color: #4facfe;
+    border-color: var(--color-primary, #005792);
+    color: var(--color-primary, #005792);
 }
 
 .news-kw-chip.active {
-    background: #005792;
-    border-color: #005792;
-    color: white;
+    background: rgba(0, 87, 146, 0.08);
+    border-color: var(--color-primary, #005792);
+    color: var(--color-primary, #005792);
+    font-weight: 600;
 }
 
 /* ==================== 결과 상태 표시줄 ==================== */
 .news-status {
-    padding: 10px 16px;
-    margin-bottom: 14px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
-    font-size: 0.88rem;
-    color: #555;
+    padding: 0 2px;
+    margin: 0 0 12px;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 0.86rem;
+    color: var(--text-muted, #687588);
 }
 
 .news-status .news-status-count {
-    color: #005792;
+    font-family: var(--font-mono, var(--font-en));
+    color: var(--color-primary, #005792);
     font-weight: 600;
 }
 
@@ -147,68 +154,78 @@
     }
 }
 
+/* 카드: 언론사·시간 → 제목 → 요약 3줄. 카드 높이가 달라도 같은 줄 카드끼리 맞춰진다(그리드 stretch) */
 .news-card {
     display: flex;
     flex-direction: column;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    padding: 18px 22px;
+    gap: 8px;
+    background: var(--bg-white, #fff);
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 4px;
+    box-shadow: none;
+    padding: 16px 18px 18px;
     text-decoration: none;
     color: inherit;
-    border-left: 4px solid transparent;
-    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    transition: border-color 0.15s ease;
 }
 
 .news-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-    border-left-color: #4facfe;
+    transform: none;
+    box-shadow: none;
+    border-color: var(--color-primary, #005792);
+}
+
+.news-card-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted, #687588);
+}
+
+.news-card-press {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.news-card-time {
+    flex-shrink: 0;
+    font-family: var(--font-mono, var(--font-en));
+    font-variant-numeric: tabular-nums;
 }
 
 .news-card-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 600;
-    color: #223;
-    line-height: 1.45;
-    margin-bottom: 8px;
+    line-height: 1.5;
+    color: var(--ink, #12274a);
 }
 
 .news-card-title b {
-    color: #005792;
+    color: inherit;
+    font-weight: 700;
 }
 
 .news-card-desc {
-    font-size: 0.88rem;
-    color: #666;
-    line-height: 1.6;
-    margin-bottom: 10px;
+    font-size: 0.87rem;
+    line-height: 1.65;
+    color: var(--text-light, #4f5d71);
     display: -webkit-box;
-    -webkit-line-clamp: 5;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .news-card-desc b {
-    color: #2c5aa0;
+    color: var(--color-primary, #005792);
     font-weight: 600;
-}
-
-.news-card-meta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.8rem;
-    color: #98a2ad;
-    margin-top: auto;   /* 그리드에서 카드 높이가 달라도 메타줄은 바닥 정렬 */
-}
-
-.news-card-press {
-    padding: 2px 10px;
-    border-radius: 12px;
-    background: #f1f4f8;
-    color: #556;
-    font-size: 0.78rem;
 }
 
 /* 로딩 스피너 */
@@ -250,19 +267,22 @@
 }
 
 .news-more-btn {
-    padding: 11px 34px;
-    border: 1px solid #dde3ea;
-    border-radius: 24px;
-    background: white;
-    color: #2c5aa0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 22px;
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-medium, #3e4a5c);
     font-size: 0.9rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: border-color 0.15s, color 0.15s;
 }
 
 .news-more-btn:hover {
-    background: #f4f9fe;
-    border-color: #4facfe;
+    border-color: var(--color-primary, #005792);
+    color: var(--color-primary, #005792);
 }
 
 .news-more-btn:disabled {

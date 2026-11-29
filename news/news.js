@@ -125,13 +125,14 @@ function runSearch(query, opts) {
                 a.href = item.originallink || item.link;
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
+                // 2026-11 정리: 언론사·시간을 맨 위 한 줄로, 그 아래 제목·요약
                 a.innerHTML =
-                    '<div class="news-card-title">' + sanitizeApiHtml(item.title) + '</div>' +
-                    '<div class="news-card-desc">' + sanitizeApiHtml(item.description) + '</div>' +
                     '<div class="news-card-meta">' +
                         '<span class="news-card-press">' + escHtml(pressName(item)) + '</span>' +
-                        '<span><i class="far fa-clock"></i> ' + escHtml(formatDate(item.pubDate)) + '</span>' +
-                    '</div>';
+                        '<span class="news-card-time">' + escHtml(formatDate(item.pubDate)) + '</span>' +
+                    '</div>' +
+                    '<div class="news-card-title">' + sanitizeApiHtml(item.title) + '</div>' +
+                    '<div class="news-card-desc">' + sanitizeApiHtml(item.description) + '</div>';
                 results.appendChild(a);
             });
 
