@@ -475,7 +475,7 @@ function loadDynamicContent() {
         const patents  = patentsSnap.val()  || {};
 
         renderStats(members, pubs, curProj, pastProj, patents);
-        renderHeroLog(members, pubs, curProj, patents);
+        renderHeroLog(pubs, curProj);
         renderRecentPubs(pubs);
         renderRecentProjects(curProj);
     }).catch(err => {
@@ -483,46 +483,65 @@ function loadDynamicContent() {
     });
 }
 
-// 히어로 '연구실 현황' 콘솔. 숫자와 최근 논문은 모두 DB 실제 값.
+// 히어로 '연구실 현황' 콘솔: 연구 분야 / 최근 게재 저널 / 최근 착수 과제.
+// ⚠ 건수(구성원·논문·특허 수 등)는 홈에 표시하지 않는다 — 교수님 지시(2026-11). 목록만 보여준다.
 // 줄마다 animation-delay 를 줘서 한 줄씩 찍히듯 나타난다 (페이지에서 유일한 자동 연출).
-function renderHeroLog(members, pubs, curProj, patents) {
+function renderHeroLog(pubs, curProj) {
     const log = document.getElementById('heroLog');
     if (!log) return;
-    const n = obj => (obj ? Object.keys(obj).length : 0);
-    const students = n(members.phd) + n(members.ms) + n(members.bs);
 
     // 최근 SCI 3건: 홈 '최근 논문'과 같은 기준 (publicationId 숫자 내림차순)
     const pubNo = p => parseInt(String(p.publicationId || '').replace(/[^\d]/g, ''), 10) || 0;
-    const recent = Object.values(pubs.sci || {})
+    const recentPubs = Object.values(pubs.sci || {})
         .sort((a, b) => pubNo(b) - pubNo(a) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
         .slice(0, 3)
         .map(p => {
             const venue = String(p.journal || p.conference || '');
             const ym = venue.match(/(20\d{2})(?:[.\-\/]\s?(\d{1,2}))?/);
-            const when = ym ? (ym[2] ? `${ym[1]}.${ym[2].padStart(2, '0')}` : ym[1]) : '----.--';
+            const when = ym ? (ym[2] ? `${ym[1]}.${ym[2].padStart(2, '0')}` : ym[1]) : '';
             const journal = venue.replace(/\s*\(\s*20\d{2}[^)]*\)/, '').replace(/,\s*(·|$)/, ' $1').trim();
             return [when, journal];
         });
 
-    const rows = [
-        ['cmd', 'silab status'],
-        ['kv', '재학 연구원', `<b>${students}</b>명`],
-        ['kv', 'SCI 논문', `<b>${n(pubs.sci)}</b>편`],
-        ['kv', '국내 논문', `<b>${n(pubs.kci)}</b>편`],
-        ['kv', '학회 발표', `<b>${n(pubs.other)}</b>건`],
-        ['kv', '진행 중 과제', `<b>${n(curProj)}</b>건`],
-        ['kv', '특허', `<b>${n(patents)}</b>건`],
-        ['cmd', 'tail -n 3 publications.log'],
-        ...recent.map(([when, journal]) => ['kv', when, escHtml(journal)])
-    ];
+    // 최근 착수 과제 2건: 과제 번호 내림차순, 기간의 시작 연월 + 과제명
+    const projNo = p => { const m = String(p.name || '').match(/\[?\s*PJ?\s*(\d+)/i); return m ? parseInt(m[1], 10) : 0; };
+    const recentProj = Object.values(curProj || {})
+        .filter(p => p && p.name)
+        .sort((a, b) => projNo(b) - projNo(a))
+        .slice(0, 2)
+        .map(p => {
+            const m = String(p.period || '').match(/(20\d{2})\s*[.\-\/]\s*(\d{1,2})/);
+            return [m ? `${m[1]}.${m[2].padStart(2, '0')}` : '', String(p.name).replace(/^\s*\[[^\]]*\]\s*/, '')];
+        });
 
-    log.innerHTML = rows.map((r, i) => {
-        const delay = `style="animation-delay:${(i * 0.12).toFixed(2)}s"`;
-        const last = i === rows.length - 1 ? ' cursor' : '';
-        return r[0] === 'cmd'
-            ? `<li class="cmd${last}" ${delay}>${escHtml(r[1])}</li>`
-            : `<li class="${last.trim()}" ${delay}><span class="k">${escHtml(r[1])}</span><span class="v">${r[2]}</span></li>`;
-    }).join('');
+    const paint = cards => {
+        // 연구 분야: 홈 연구분야 카드(관리자가 편집)의 부제·제목. 부제의 괄호는 뗀다.
+        const focus = (cards || []).map(c => [String(c.subtitle || '').replace(/[()]/g, '').trim(), String(c.title || '')]);
+        const rows = [];
+        if (focus.length) {
+            rows.push(['cmd', 'silab research --focus']);
+            focus.forEach(([k, v]) => rows.push(['kv', k, escHtml(v)]));
+        }
+        if (recentPubs.length) {
+            rows.push(['cmd', 'tail -n 3 publications.log']);
+            recentPubs.forEach(([when, journal]) => rows.push(['kv', when, `<b>${escHtml(journal)}</b>`]));
+        }
+        if (recentProj.length) {
+            rows.push(['cmd', 'ls projects --latest']);
+            recentProj.forEach(([when, name]) => rows.push(['kv', when, escHtml(name)]));
+        }
+        log.innerHTML = rows.map((r, i) => {
+            const delay = `style="animation-delay:${(i * 0.12).toFixed(2)}s"`;
+            const last = i === rows.length - 1 ? ' cursor' : '';
+            return r[0] === 'cmd'
+                ? `<li class="cmd${last}" ${delay}>${escHtml(r[1])}</li>`
+                : `<li class="${last.trim()}" ${delay}><span class="k">${escHtml(r[1])}</span><span class="v">${r[2]}</span></li>`;
+        }).join('');
+    };
+
+    database.ref('home/researchCards').once('value')
+        .then(snap => paint(Object.values(snap.val() || {}).sort((a, b) => (a.order || 0) - (b.order || 0))))
+        .catch(() => paint([]));
 }
 
 function renderStats(members, pubs, curProj, pastProj, patents) {

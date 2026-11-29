@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/common.css?v=36">
     <link rel="stylesheet" href="/photo/photo.css?v=31">
     <link rel="stylesheet" href="/index.css?v=34">
+    <link rel="stylesheet" href="/theme-console.css?v=7">
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -167,10 +168,11 @@
             </div>
             <p class="hero-recruit">연구에 관심 있는 학생을 찾습니다. 언제든 편하게 연락 주세요.</p>
         </div>
-        <!-- 연구실 현황 콘솔: 구성원·논문·과제·특허 수와 최근 게재 논문을 실제 DB 값으로 채운다 (index.js renderHeroLog).
+        <!-- 연구실 현황 콘솔: 연구 분야·최근 게재 저널·최근 착수 과제를 DB 값으로 채운다 (index.js renderHeroLog).
+             ⚠ 건수(구성원·논문·특허 수 등)는 홈에 표시하지 말 것 — 교수님 지시(2026-11).
              밝은 테마(index.css)에선 숨김, 관제 테마(theme-console.css)에서만 보인다 -->
         <aside class="hero-console" aria-label="연구실 현황">
-            <div class="hc-head"><span>silab@gachon:~</span><span class="hc-live">실시간 집계</span></div>
+            <div class="hc-head"><span>silab@gachon:~</span><span class="hc-live">최근 활동</span></div>
             <ol class="hc-log" id="heroLog"></ol>
         </aside>
         <div class="hero-media">
@@ -293,6 +295,6 @@
 
     <script src="/config.js?v=30"></script>
     <script src="/common.js?v=41"></script>
-    <script src="/index.js?v=35"></script>
+    <script src="/index.js?v=36"></script>
 </body>
 </html>
