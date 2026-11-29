@@ -18,7 +18,7 @@
 | 데이터베이스 | Firebase Realtime Database |
 | 이미지 저장 | Cloudinary (`dtgwtdf3q` / preset: `jfwl9ton`) |
 | 아이콘 | Font Awesome 6.7.2 (CDN) |
-| 글꼴 | IBM Plex Sans + IBM Plex Sans KR (Google Fonts, common.css) |
+| 글꼴 | Paperlogy (jsDelivr projectnoonnu, common.css @font-face) + 테마의 숫자·날짜는 IBM Plex Mono |
 | Firebase SDK | v8.10.1 (CDN, compat 방식) |
 
 ---

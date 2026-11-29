@@ -47,6 +47,16 @@
     display: block;
 }
 
+/* 연구실 약자 SILab 의 머리글자 S·I·L: 나머지 글자보다 굵고 밝은 하늘색 */
+.hero-title {
+    font-weight: 500;
+}
+
+.hero-init {
+    font-weight: 800;
+    color: #8cc8ff;
+}
+
 .hero-kr {
     font-size: 1.15rem;
     font-weight: 500;

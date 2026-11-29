@@ -23,7 +23,7 @@
     --c-accent-dim: rgba(108, 196, 255, 0.14);
     --c-alert: #f2b33d;
     --c-danger: #ff8a96;
-    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', Consolas, monospace;
+    --font-mono: 'IBM Plex Mono', 'Paperlogy', Consolas, monospace;
 
     /* common.css 토큰도 어두운 값으로 (토큰을 쓰는 곳은 자동으로 따라온다) */
     --ink: var(--c-text);
@@ -212,6 +212,14 @@ footer {
     color: #ffffff;
 }
 
+.hero-title { font-weight: 500; }
+
+.hero-init {
+    font-weight: 800;
+    color: var(--c-accent);
+    text-shadow: 0 0 18px rgba(108, 196, 255, 0.45);
+}
+
 .hero-kr { color: var(--c-text); }
 .hero-sub { color: var(--c-text-2); }
 .hero-recruit { color: var(--c-muted); }
@@ -231,6 +239,11 @@ footer {
 .btn-ghost:hover { border-color: var(--c-accent); background: var(--c-accent-dim); }
 
 /* 연구실 현황 콘솔 */
+/* 그리드 칸이 긴 한 줄(수상명 등)에 밀려 넓어지지 않게 (모바일에서 화면 폭이 766px로 늘어났던 문제) */
+.hero-section > * {
+    min-width: 0;
+}
+
 .hero-console {
     display: block;
     position: relative;
@@ -668,6 +681,214 @@ footer {
 .news-empty { background: transparent !important; color: var(--c-muted) !important; border-color: var(--c-line) !important; }
 
 /* ============================================================
+   창(모달)·추가/수정 양식 — 관리자 수정·삭제·추가, 로그인, 문의하기
+   ------------------------------------------------------------
+   홈·Members·News·Research 의 창은 HTML 인라인 style(background:white)로 박혀 있어 !important 로 덮는다.
+   ============================================================ */
+
+/* 뒤 화면 어둡게 */
+.login-modal,
+.contact-modal,
+.project-edit-modal,
+#slideReorderModal, #slideAddModal, #cardModal, #inquiryModal,
+#memberModal, #alumniModal, #professorModal,
+#keywordModal, #researchModal2 {
+    background: rgba(4, 10, 22, 0.74) !important;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+/* 창 상자 */
+.login-modal-content,
+.contact-modal-content,
+.project-edit-box,
+#slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+#memberModal > div, #alumniModal > div, #professorModal > div,
+#keywordModal > div, #researchModal2 > div {
+    position: relative;
+    background: #0f1d35 !important;
+    color: var(--c-text);
+    border: 1px solid var(--c-line-strong);
+    border-top: 2px solid var(--c-accent);
+    border-radius: 4px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 화면 속 추가/수정 양식 (Projects·Publications·Other Activities) — 수정 양식은 노란 바탕 대신 노란 윗선 */
+.add-project-form, .edit-project-form,
+.add-publication-form, .edit-publication-form,
+.add-patent-form, .add-award-form, .edit-item-form {
+    background: rgba(15, 29, 53, 0.92) !important;
+    color: var(--c-text);
+    border: 1px solid var(--c-line-strong) !important;
+    border-top: 2px solid var(--c-accent) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+
+.edit-project-form,
+.edit-publication-form,
+.edit-item-form {
+    border-top-color: var(--c-alert) !important;
+}
+
+/* 아래 규칙들이 공유하는 대상: 창 상자 + 화면 속 양식 */
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(h2, h3, h4) {
+    color: #ffffff !important;
+}
+
+/* 제목 앞 프롬프트 기호 */
+:is(.project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) > :is(h2, h3, h4):first-child::before,
+:is(.login-modal-content, .contact-modal-content) :is(h2, h3):first-of-type::before {
+    content: '>';
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--c-accent);
+    margin-right: 0.45em;
+}
+
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(h2, h3, h4) i {
+    color: var(--c-accent) !important;
+}
+
+/* 본문 글자·라벨 (인라인 color:#666 도 덮음) */
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(p, small, span, li, .position-help, .contact-intro) {
+    color: var(--c-text-2) !important;
+}
+
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) label {
+    color: var(--c-text) !important;
+    font-weight: 600;
+}
+
+/* 입력칸 */
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]), select, textarea) {
+    background: #0a1426 !important;
+    color: var(--c-text) !important;
+    border: 1px solid var(--c-line-strong) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(input, select, textarea):focus {
+    outline: none !important;
+    border-color: var(--c-accent) !important;
+    box-shadow: 0 0 0 3px rgba(108, 196, 255, 0.18) !important;
+}
+
+:is(.login-modal-content, .contact-modal-content, .project-edit-box,
+    #slideReorderModal > div, #slideAddModal > div, #cardModal > div, #inquiryModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div,
+    .add-project-form, .edit-project-form, .add-publication-form, .edit-publication-form,
+    .add-patent-form, .add-award-form, .edit-item-form) :is(input, textarea)::placeholder {
+    color: var(--c-muted) !important;
+}
+
+:is(#slideAddModal > div, .add-patent-form, .add-award-form, .edit-item-form,
+    #memberModal > div, #professorModal > div) input[type="file"] {
+    color: var(--c-text-2);
+}
+
+/* 버튼: 저장·보내기는 하늘색 채움, 취소는 테두리만 */
+.submit-btn,
+.login-submit,
+.contact-submit {
+    background: var(--c-accent) !important;
+    color: #06111f !important;
+    border: 1px solid var(--c-accent) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-weight: 600;
+}
+
+.submit-btn:hover,
+.login-submit:hover,
+.contact-submit:hover {
+    background: #9ad6ff !important;
+    border-color: #9ad6ff !important;
+    transform: none !important;
+}
+
+.submit-btn i,
+.contact-submit i { color: inherit !important; }
+
+.cancel-btn {
+    background: transparent !important;
+    color: var(--c-text-2) !important;
+    border: 1px solid var(--c-line-strong) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+
+.cancel-btn:hover {
+    color: #ffffff !important;
+    border-color: var(--c-text-2) !important;
+    transform: none !important;
+}
+
+/* 닫기(×) */
+.login-close,
+.contact-close {
+    color: var(--c-text-2) !important;
+}
+
+.login-close:hover,
+.contact-close:hover { color: #ffffff !important; }
+
+/* 받은 문의 목록·슬라이드 순서 목록 (JS 가 인라인 흰 배경을 넣는 항목 포함) */
+.inquiry-item,
+#slideReorderModal li {
+    background: #13243f !important;
+    border: 1px solid var(--c-line) !important;
+    color: var(--c-text-2) !important;
+}
+
+.inquiry-name { color: #ffffff !important; }
+.inquiry-message { color: var(--c-text) !important; background: transparent !important; }
+.inquiry-new { background: var(--c-alert) !important; color: #1d1400 !important; }
+.inquiry-del-btn {
+    background: transparent !important;
+    color: var(--c-danger) !important;
+    border: 1px solid rgba(255, 138, 150, 0.55) !important;
+}
+
+/* ============================================================
    반응형
    ============================================================ */
 @media (max-width: 900px) {
@@ -697,4 +918,11 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     .hc-log li { opacity: 1; animation: none; }
+}
+
+/* 창 제목 아래 간격 (인라인 스타일 창은 h3 여백이 없어 입력칸에 붙음) */
+:is(#slideReorderModal > div, #slideAddModal > div, #cardModal > div,
+    #memberModal > div, #alumniModal > div, #professorModal > div,
+    #keywordModal > div, #researchModal2 > div) > h3:first-child {
+    margin-bottom: 18px;
 }

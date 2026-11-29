@@ -1,8 +1,58 @@
 /* 공통 스타일 (common.css) */
 
 /* ==================== 구글 폰트 (타이포그래피) ==================== */
-/* IBM Plex 한 계열로 통일: 영문은 Plex Sans, 한글은 Plex Sans KR. 공학적인 글꼴이라 보안 연구실 성격과 맞고 한·영 결이 같다 */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap');
+/* 서체: Paperlogy(페이퍼로지, 2026-11 요청). 한글·영문 모두 이 서체 하나로 쓴다.
+   굵기별 파일을 같은 이름 'Paperlogy' 로 묶어 두어, 페이지에서 실제로 쓰는 굵기만 내려받는다.
+   (관제·업무 테마의 고정폭 숫자는 각 테마 파일의 IBM Plex Mono) */
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-3Light.woff2') format('woff2');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Paperlogy';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* ==================== CSS 변수 (컬러 팔레트) ==================== */
 :root {
@@ -47,8 +97,8 @@
     --footer-gradient: var(--navy);
 
     /* Typography */
-    --font-kr: 'IBM Plex Sans', 'IBM Plex Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    --font-en: 'IBM Plex Sans', 'IBM Plex Sans KR', 'Segoe UI', Arial, sans-serif;
+    --font-kr: 'Paperlogy', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --font-en: 'Paperlogy', 'Segoe UI', 'Malgun Gothic', Arial, sans-serif;
 }
 
 /* ==================== 키보드 포커스 ==================== */

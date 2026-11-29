@@ -20,7 +20,7 @@
     --w-accent-strong: #08579b;
     --w-soft: #e5f0fb;
     --w-signal: #6cc4ff;       /* 어두운 상단 띠 안에서만 쓰는 하늘색 */
-    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', Consolas, monospace;
+    --font-mono: 'IBM Plex Mono', 'Paperlogy', Consolas, monospace;
 
     /* common.css 토큰 */
     --color-primary: var(--w-accent);
@@ -339,3 +339,102 @@ footer {
 
 #projectSelect,
 #paperYearSel { border-color: #c9d4e2; color: var(--w-ink); }
+
+/* ============================================================
+   창(모달)·팝업 — 과제/실적 추가·수정, 멤버 별칭, 팀, 인원 정보, 업무관리 메뉴·일정 팝업
+   ------------------------------------------------------------
+   본문은 흰 바탕 그대로(읽기·입력 가시성), 제목 띠만 상단 메뉴와 같은 어두운 색 + '>' 프롬프트.
+   ============================================================ */
+.perf-modal,
+.login-modal {
+    background: rgba(7, 16, 33, 0.55) !important;
+}
+
+.perf-modal-box,
+.login-modal-content {
+    border-radius: 6px !important;
+    border: 1px solid #0a1426;
+    box-shadow: 0 24px 60px rgba(7, 16, 33, 0.35) !important;
+}
+
+.perf-modal-head {
+    background: #0a1426;
+    border-bottom: 2px solid var(--w-signal);
+    padding: 16px 22px;
+}
+
+.perf-modal-head h3 { font-size: 1.15em; font-weight: 600; }
+
+.perf-modal-head h3::before {
+    content: '>';
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--w-signal);
+    margin-right: 0.45em;
+}
+
+.perf-modal-head h3 i { color: var(--w-signal); }
+
+/* 라벨·입력칸: 글자 크게, 진하게, 포커스는 파란 테두리 */
+.perf-modal .form-group label,
+.login-modal-content label {
+    font-size: 0.92em;
+    color: var(--w-ink);
+}
+
+.perf-modal input,
+.perf-modal select,
+.perf-modal textarea,
+.login-modal-content input {
+    font-size: 0.98em;
+    color: var(--w-ink);
+    border-color: #c4cfdd;
+    border-radius: 5px;
+}
+
+.perf-modal input:focus,
+.perf-modal select:focus,
+.perf-modal textarea:focus,
+.login-modal-content input:focus {
+    border-color: var(--w-accent);
+    box-shadow: 0 0 0 3px rgba(10, 108, 191, 0.16);
+}
+
+.targets-label { color: var(--w-ink); }
+
+/* 창 하단 버튼 줄 */
+.perf-modal-actions {
+    border-top-color: var(--w-line);
+}
+
+/* 로그인 창 */
+.login-modal-content h2,
+.login-modal-content h3 { color: var(--w-ink); }
+
+.login-submit {
+    background: var(--w-accent) !important;
+    border-radius: 5px !important;
+}
+
+.login-submit:hover { background: var(--w-accent-strong) !important; }
+
+/* 업무관리: ⋯ 메뉴 팝업, 캘린더 일정 팝업 */
+.ln-popmenu,
+.ln-evpop {
+    border: 1px solid #c4cfdd;
+    border-top: 2px solid var(--w-accent);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(7, 16, 33, 0.18);
+}
+
+.ln-popmenu button {
+    font-size: 14px;
+    color: var(--w-ink);
+    border-radius: 4px;
+}
+
+.ln-popmenu button:hover { background: #edf3fa; }
+.ln-evpop { width: 270px; }
+.ln-evpop h4 { font-size: 14px; color: var(--w-ink); }
+.ln-evpop .ev-lbl { font-size: 12.5px; color: var(--w-sub); }
+.ln-evpop .ev-lbl span { color: #6a7890; }
