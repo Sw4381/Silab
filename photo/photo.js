@@ -1200,9 +1200,13 @@ function sortYearsDesc(years) {
 // 업로드 원본(6000×4000, 장당 ~5MB)을 82~164px 썸네일에 그대로 쓰던 탓에 사진 탭이 매우 무거웠다.
 // Cloudinary 주소의 '/image/upload/' 뒤에 변환을 넣어 필요한 크기만 받는다 (원본은 그대로 보존).
 // 이미 변환이 들어간 주소나 Cloudinary 가 아닌 주소는 손대지 않는다.
-const CLD_THUMB = 'c_fill,g_auto,w_480,h_480,q_auto,f_auto';     // 연도·카테고리 카드
-const CLD_CARD = 'c_fill,g_auto,w_640,h_480,q_auto,f_auto';      // 갤러리 사진 카드
-const CLD_VIEW = 'c_limit,w_1920,h_1920,q_auto,f_auto';          // 크게 보기 창
+// 화질(2026-11 2차): 한 가지 크기만 주면 고해상도 화면(배율 150~200%)에서 흐려 보여서,
+// 크기별 주소를 srcset 으로 같이 주고 브라우저가 화면 밀도에 맞는 것을 고르게 한다.
+// 썸네일·카드는 압축을 덜 하고(q_auto:best), 크게 보기는 최대 2560px.
+const CLD_THUMB = w => `c_fill,g_auto,w_${w},h_${w},q_auto:best,f_auto`;                       // 연도·카테고리 카드
+const CLD_CARD = w => `c_fill,g_auto,w_${w},h_${Math.round(w * 3 / 4)},q_auto:best,f_auto`;     // 갤러리 사진 카드
+const CLD_VIEW = w => `c_limit,w_${w},h_${w},q_auto:good,f_auto`;                               // 크게 보기 창
+const THUMB_W = [400, 800], CARD_W = [640, 1280], VIEW_W = [1280, 1920, 2560];
 function cldImg(url, transform) {
     const u = String(url || '');
     const m = u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/);
@@ -1211,12 +1215,20 @@ function cldImg(url, transform) {
     return m[1] + transform + '/' + m[2];
 }
 
+// <img> 속성 문자열: src(작은 쪽) + srcset(크기별) + sizes. Cloudinary 가 아니면 원래 주소만.
+function cldImgAttrs(url, mk, widths, sizes) {
+    const src = cldImg(url, mk(widths[0]));
+    if (src === url) return `src="${url}"`;
+    const set = widths.map(w => `${cldImg(url, mk(w))} ${w}w`).join(', ');
+    return `src="${src}" srcset="${set}" sizes="${sizes}"`;
+}
+
 function createThumbImgs(list, count = CATEGORY_THUMB_COUNT, altPrefix = "") {
     const thumbs = list.slice(0, count);
     const imgs = [];
     for (let i = 0; i < count; i++) {
         const t = thumbs[i] || thumbs[0];
-        if (t) imgs.push(`<img src="${cldImg(t.src, CLD_THUMB)}" alt="${altPrefix} 대표사진" loading="lazy" decoding="async">`);
+        if (t) imgs.push(`<img ${cldImgAttrs(t.src, CLD_THUMB, THUMB_W, '(max-width: 768px) 70vw, 240px')} alt="${altPrefix} 대표사진" loading="lazy" decoding="async">`);
     }
     return imgs.join("");
 }
@@ -1310,7 +1322,7 @@ function createPhotoItemElement(photo) {
 
     div.innerHTML = `
         <div class="photo-card">
-            <img src="${cldImg(photo.src, CLD_CARD)}" alt="${photo.title}" loading="lazy" decoding="async">
+            <img ${cldImgAttrs(photo.src, CLD_CARD, CARD_W, '(max-width: 768px) 100vw, 340px')} alt="${photo.title}" loading="lazy" decoding="async">
             <div class="photo-overlay">
                 <div class="photo-info">
                     <h4>${photo.title}</h4>
@@ -1489,7 +1501,15 @@ function initPhotoModal() {
         const photo = activeList[activeModalIndex];
 
         if (modalImage) {
-            modalImage.src = cldImg(photo.src, CLD_VIEW);   // 원본 대신 화면 크기(최대 1920px)
+            // 원본 대신 화면 크기에 맞는 것(1280/1920/2560px)을 브라우저가 고른다
+            const viewSet = VIEW_W.map(w => `${cldImg(photo.src, CLD_VIEW(w))} ${w}w`).join(', ');
+            if (cldImg(photo.src, CLD_VIEW(VIEW_W[0])) !== photo.src) {
+                modalImage.srcset = viewSet;
+                modalImage.sizes = '92vw';
+            } else {
+                modalImage.removeAttribute('srcset');
+            }
+            modalImage.src = cldImg(photo.src, CLD_VIEW(VIEW_W[1]));
             modalImage.alt = photo.title || "사진";
         }
         if (modalTitle) modalTitle.textContent = photo.title || "";

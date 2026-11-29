@@ -63,6 +63,20 @@ function updateAuthUI() {
 }
 
 // ==================== HERO 슬라이더 ====================
+// 슬라이드 사진 크기 (2026-11 성능): 업로드 원본(최대 6240×4160)을 그대로 받아 홈 첫 화면만 ~15MB였다.
+// Cloudinary 주소에 변환을 넣어 필요한 크기만 받는다 (원본·DB 주소는 그대로). photo.js 의 cldImg 와 같은 규칙.
+// 고해상도 화면에서 흐리지 않게 크기별 주소를 srcset 으로 주고 브라우저가 고른다
+const CLD_SLIDE = w => `c_limit,w_${w},h_${w},q_auto:good,f_auto`;  // 홈 슬라이더
+const SLIDE_W = [1280, 1920, 2560];
+const CLD_SLIDE_THUMB = 'c_fill,w_160,h_104,q_auto,f_auto';     // 관리자 '슬라이드 순서' 미리보기
+function cldImg(url, transform) {
+    const u = String(url || '');
+    const m = u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/);
+    if (!m) return u;
+    if (/^[a-z]{1,3}_[^/]*\//.test(m[2]) && !/^v\d+\//.test(m[2])) return u;   // 이미 변환 있음
+    return m[1] + transform + '/' + m[2];
+}
+
 function loadAndRenderSlides() {
     const wrapper = document.getElementById('slider-wrapper');
     if (wrapper) wrapper.style.background = 'linear-gradient(135deg, #162d55, #24488c)';
@@ -96,7 +110,12 @@ function renderSlider() {
 
     allSlidesData.forEach((slide, i) => {
         const img = document.createElement('img');
-        img.src       = slide.url;
+        img.src       = cldImg(slide.url, CLD_SLIDE(SLIDE_W[1]));
+        if (img.src !== slide.url) {
+            img.srcset = SLIDE_W.map(w => `${cldImg(slide.url, CLD_SLIDE(w))} ${w}w`).join(', ');
+            img.sizes  = '(max-width: 900px) 100vw, 1200px';
+        }
+        img.decoding  = 'async';
         img.alt       = slide.alt || '';
         img.className = 'slide' + (i === 0 ? ' active' : '');
         wrapper.appendChild(img);
@@ -190,7 +209,7 @@ function openSlideReorderModal() {
         li.style.cssText   = 'display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:grab;user-select:none;transition:background 0.15s;';
         li.innerHTML = `
             <i class="fas fa-grip-vertical" style="color:#aaa;font-size:16px;"></i>
-            <img src="${slide.url}" alt="${slide.alt || ''}" style="width:80px;height:52px;object-fit:cover;border-radius:4px;flex-shrink:0;">
+            <img src="${cldImg(slide.url, CLD_SLIDE_THUMB)}" alt="${slide.alt || ''}" style="width:80px;height:52px;object-fit:cover;border-radius:4px;flex-shrink:0;">
             <span style="font-size:0.9rem;color:#333;flex:1;">${slide.alt || '(설명 없음)'}</span>
             <span style="font-size:0.8rem;color:#aaa;">#${i + 1}</span>
         `;
