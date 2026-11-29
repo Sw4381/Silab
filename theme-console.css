@@ -566,6 +566,8 @@ footer {
     color: var(--c-text-2);
 }
 
+.research-slide:hover { border-color: rgba(108, 196, 255, 0.55) !important; }
+
 .research-slide::before {
     background: var(--c-accent) !important;
     border-radius: 0 !important;
@@ -590,7 +592,8 @@ footer {
 .summary-item,
 .card-summary,
 .card-summary li { color: var(--c-text-2) !important; }
-.click-hint { color: var(--c-accent) !important; font-family: var(--font-mono); font-size: 0.8rem; }
+.summary-item::before { background: var(--c-accent); }
+.click-hint { color: var(--c-accent) !important; border-top-color: var(--c-line) !important; }
 
 /* 연구 상세 모달은 문서처럼 읽히도록 밝게 둔다 (가독성 우선) */
 

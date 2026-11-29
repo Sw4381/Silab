@@ -1495,23 +1495,42 @@ function initPhotoModal() {
         if (nextBtn) nextBtn.disabled = activeModalIndex >= activeList.length - 1;
     }
 
+    // 원본 대신 화면 크기에 맞는 것(1280/1920/2560px)을 브라우저가 고르게 한다.
+    // 크게 보기 이미지와 미리 받기 이미지가 같은 후보·sizes 를 써야 브라우저가 같은 파일을 골라 캐시를 다시 쓴다.
+    function setViewSource(imgEl, photo) {
+        if (cldImg(photo.src, CLD_VIEW(VIEW_W[0])) !== photo.src) {
+            imgEl.sizes = '92vw';
+            imgEl.srcset = VIEW_W.map(w => `${cldImg(photo.src, CLD_VIEW(w))} ${w}w`).join(', ');
+        } else {
+            imgEl.removeAttribute('srcset');
+        }
+        imgEl.src = cldImg(photo.src, CLD_VIEW(VIEW_W[1]));
+    }
+
+    // 다음·이전 버튼을 누르기 전에 앞뒤 사진을 미리 받아 둔다 (예전엔 누른 뒤에야 받기 시작해 늦게 떴음)
+    const preloadPool = [];
+    function preloadAround(idx) {
+        [idx + 1, idx - 1, idx + 2].forEach(i => {
+            if (i < 0 || i >= activeList.length) return;
+            const img = new Image();
+            img.decoding = 'async';
+            setViewSource(img, activeList[i]);
+            if (img.decode) img.decode().catch(() => {});   // 받기뿐 아니라 화면용 디코딩까지 미리
+            preloadPool.push(img);
+        });
+        while (preloadPool.length > 9) preloadPool.shift();
+    }
+
     function openModalByIndex(idx) {
         if (idx < 0 || idx >= activeList.length) return;
         activeModalIndex = idx;
         const photo = activeList[activeModalIndex];
 
         if (modalImage) {
-            // 원본 대신 화면 크기에 맞는 것(1280/1920/2560px)을 브라우저가 고른다
-            const viewSet = VIEW_W.map(w => `${cldImg(photo.src, CLD_VIEW(w))} ${w}w`).join(', ');
-            if (cldImg(photo.src, CLD_VIEW(VIEW_W[0])) !== photo.src) {
-                modalImage.srcset = viewSet;
-                modalImage.sizes = '92vw';
-            } else {
-                modalImage.removeAttribute('srcset');
-            }
-            modalImage.src = cldImg(photo.src, CLD_VIEW(VIEW_W[1]));
+            setViewSource(modalImage, photo);
             modalImage.alt = photo.title || "사진";
         }
+        preloadAround(idx);
         if (modalTitle) modalTitle.textContent = photo.title || "";
         if (dateText) dateText.textContent = photo.date || "";
         if (categoryText) categoryText.textContent = photo.category || "";

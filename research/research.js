@@ -200,6 +200,24 @@ function renderResearchCards(data) {
     });
 }
 
+// 연구 도식 크기 (2026-11 성능): 원본 PNG(최대 5067px)를 카드에 그대로 쓰던 것을 줄인 크기로.
+// 화면 밀도에 맞게 브라우저가 고르도록 srcset. 원본·DB 주소는 그대로 (photo.js cldImg 와 같은 규칙)
+const CLD_DIAGRAM = w => `c_limit,w_${w},q_auto:best,f_auto`;
+const DIAGRAM_W = [900, 1800];
+function cldImg(url, transform) {
+    const u = String(url || '');
+    const m = u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/);
+    if (!m) return u;
+    if (/^[a-z]{1,3}_[^/]*\//.test(m[2]) && !/^v\d+\//.test(m[2])) return u;   // 이미 변환 있음
+    return m[1] + transform + '/' + m[2];
+}
+function diagramAttrs(url) {
+    const src = cldImg(url, CLD_DIAGRAM(DIAGRAM_W[0]));
+    if (src === url) return `src="${url}"`;
+    const set = DIAGRAM_W.map(w => `${cldImg(url, CLD_DIAGRAM(w))} ${w}w`).join(', ');
+    return `src="${src}" srcset="${set}" sizes="(max-width: 900px) 100vw, 640px"`;
+}
+
 function createResearchCard(key, item) {
     const div = document.createElement('div');
     div.className = 'research-slide';
@@ -242,7 +260,7 @@ function createResearchCard(key, item) {
     div.innerHTML = `
         ${actionsHtml}
         <div class="card-image">
-            <img src="${imageUrl}" alt="${item.title || '연구'}" onerror="this.src='https://via.placeholder.com/600x220/4facfe/ffffff?text=Research'">
+            <img ${diagramAttrs(imageUrl)} alt="${item.title || '연구'}" loading="lazy" decoding="async" onerror="this.removeAttribute('srcset'); this.src='https://via.placeholder.com/600x220/4facfe/ffffff?text=Research'">
         </div>
 
         <div class="slide-header">
@@ -259,7 +277,7 @@ function createResearchCard(key, item) {
             ${summaryHtml}
         </div>
 
-        <p class="click-hint">클릭하여 상세 정보 보기 →</p>
+        <p class="click-hint">자세히 보기 <i class="fas fa-chevron-right" aria-hidden="true"></i></p>
 
         <div class="slide-content">
             <div class="section-box as-is">
