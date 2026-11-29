@@ -1,7 +1,8 @@
 /* 공통 스타일 (common.css) */
 
 /* ==================== 구글 폰트 (타이포그래피) ==================== */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
+/* IBM Plex 한 계열로 통일: 영문은 Plex Sans, 한글은 Plex Sans KR. 공학적인 글꼴이라 보안 연구실 성격과 맞고 한·영 결이 같다 */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap');
 
 /* ==================== CSS 변수 (컬러 팔레트) ==================== */
 :root {
@@ -18,14 +19,20 @@
     --color-info: #17a2b8;
     --color-secondary: #6c757d;
 
-    /* Text Colors */
-    --text-dark: #333;
-    --text-medium: #555;
-    --text-light: #666;
-    --text-muted: #999;
+    /* Brand surfaces: 그라데이션 대신 단색 남색 */
+    --navy: #12274a;
+    --navy-deep: #0c1c37;
+    --ink: #12274a;           /* 제목 글자 */
+    --line: #dde3ec;          /* 구분선 */
+
+    /* Text Colors (회색 보조 글자는 흰 바탕 대비 4.5:1 이상으로) */
+    --text-dark: #1f2a3a;
+    --text-medium: #3e4a5c;
+    --text-light: #4f5d71;
+    --text-muted: #687588;
 
     /* Backgrounds */
-    --bg-light: #edf2f8;
+    --bg-light: #f3f5f9;
     --bg-white: #ffffff;
 
     /* Card Design */
@@ -35,12 +42,13 @@
     --card-transition: all 0.25s ease;
 
     /* Gradients */
-    --navbar-gradient: linear-gradient(135deg, #162d55 0%, #24488c 100%);
-    --footer-gradient: linear-gradient(135deg, #162d55 0%, #24488c 100%);
+    /* (이름은 호환을 위해 유지, 값은 단색) */
+    --navbar-gradient: var(--navy);
+    --footer-gradient: var(--navy);
 
     /* Typography */
-    --font-kr: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    --font-en: 'Inter', 'Segoe UI', Arial, sans-serif;
+    --font-kr: 'IBM Plex Sans', 'IBM Plex Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --font-en: 'IBM Plex Sans', 'IBM Plex Sans KR', 'Segoe UI', Arial, sans-serif;
 }
 
 /* ==================== 키보드 포커스 ==================== */
@@ -79,8 +87,11 @@ body, h1, h2, h3, h4, p, ul, ol, li {
 body {
     background-color: var(--bg-light);
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.65;
     color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;        /* 한글이 단어 중간에서 끊기지 않게 */
+    overflow-wrap: break-word;
 }
 
 /* ==================== 헤더 및 네비게이션 ==================== */
@@ -88,35 +99,35 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--navbar-gradient);
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     position: fixed;
     top: 0;
     width: 100%;
+    min-height: 64px;
     z-index: 1000;
-    padding: 10px;
-    padding-left: 20px;
+    padding: 0 28px;
 }
 
 .menu {
     display: flex;
-    gap: 15px;
+    gap: 4px;
     flex-wrap: wrap;
-    margin-right: 40px;
+    margin-right: 24px;
 }
 
 .menu a {
     text-decoration: none;
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 600;
-    padding: 7px 12px;
-    border-radius: 8px;
+    position: relative;
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 20px 12px;
     background: transparent;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: color 0.2s ease;
     white-space: nowrap;
     font-family: var(--font-en);
-    letter-spacing: 0.01em;
 }
 
 /* 상단 메뉴는 글자만: 항목마다 붙은 아이콘은 의미가 맞지 않아 숨김 (드롭다운 화살표는 유지) */
@@ -125,18 +136,25 @@ body {
     display: none;
 }
 
-/* 호버: 반투명 강조 */
 .menu a:hover {
-    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
 }
 
-/* 현재 페이지: 흰 배경 + 네이비 텍스트 */
+/* 현재 페이지: 흰 글자 + 헤더 아래 끝에 붙는 밑줄 */
 .menu a.active {
-    background: rgba(255, 255, 255, 0.95);
-    color: #162d55;
-    font-weight: 700;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    transform: none;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.menu > a.active::after,
+.menu .nav-drop-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 2px;
+    background: #ffffff;
 }
 
 /* ==================== 업무관리 드롭다운 (로그인 전용) ==================== */
@@ -163,9 +181,10 @@ body {
     gap: 4px;
     min-width: 175px;
     padding: 8px;
-    margin-top: 6px;
-    background: linear-gradient(135deg, #1a3462 0%, #24488c 100%);
-    border-radius: 10px;
+    margin-top: 0;
+    background: var(--navy-deep);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     z-index: 1100;
 }
@@ -187,15 +206,17 @@ body {
 
 .nav-drop-menu a {
     background: transparent;
+    padding: 8px 12px;
+    border-radius: 6px;
 }
 
 .nav-drop-menu a:hover {
-    background: rgba(255, 255, 255, 0.18);
-    transform: none;
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .logo-picture {
-    width: 200px;
+    display: block;
+    width: 150px;
     height: auto;
 }
 
@@ -250,7 +271,10 @@ body {
     width: 100%;
     max-width: 1700px;
     margin: 0 auto;
-    padding-top: 100px;
+    padding-top: 88px;
+    /* 본문이 창 가장자리에 붙지 않게 좌우 여백 (예전엔 1440px 화면에서 카드가 x=0부터 시작) */
+    padding-left: clamp(16px, 3vw, 40px);
+    padding-right: clamp(16px, 3vw, 40px);
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - 150px);
@@ -350,31 +374,43 @@ footer a:hover {
     opacity: 0.85;
 }
 
-/* ==================== 페이지 히어로 ==================== */
-.page-hero {
-    text-align: center;
-    padding: 22px 20px 18px;
-    margin-bottom: 20px;
-    background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
-    border-radius: 10px;
-    border-bottom: 2px solid #e0eefc;
+/* ==================== 페이지 제목 (전 페이지 공통) ==================== */
+/* 페이지마다 .page-hero / .page-header 로 이름과 모양이 제각각이던 것을 하나로:
+   왼쪽 정렬 큰 제목 + 한 줄 설명 + 아래 구분선. 제목 앞 아이콘은 숨긴다. */
+.page-hero,
+.page-header {
+    text-align: left;
+    padding: 28px 0 22px;
+    margin: 0 0 28px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
 }
 
-.page-hero h1 {
-    color: #005792;
-    font-size: 1.7em;
-    font-weight: 700;
-    margin-bottom: 6px;
+.page-hero h1,
+.page-header h1 {
+    color: var(--ink);
+    font-family: var(--font-en);
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
 }
 
-.page-hero h1 i {
-    color: #4facfe;
-    margin-right: 8px;
+.page-hero h1 i,
+.page-header h1 i {
+    display: none;
 }
 
-.page-hero p {
-    color: #666;
-    font-size: 0.92em;
+.page-hero p,
+.page-header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 62ch;
     margin: 0;
 }
 
@@ -545,15 +581,18 @@ footer a:hover {
 
 /* ==================== 반응형 디자인 ==================== */
 @media (max-width: 1200px) {
-    .menu a {
+    .menu > a,
+    .menu .nav-drop-btn {
         font-size: 0.9rem;
-        padding: 7px 10px;
+        padding: 20px 8px;
     }
+    .menu > a.active::after,
+    .menu .nav-drop-btn.active::after { left: 8px; right: 8px; }
 }
 
 @media (max-width: 992px) {
     .container {
-        width: 95%;
+        width: 100%;
     }
 
     .logo-picture {
@@ -596,12 +635,20 @@ footer a:hover {
         display: flex;
     }
 
-    .menu a {
-        font-size: 0.9rem;
-        padding: 8px 14px;
+    .menu a,
+    .menu > a,
+    .menu .nav-drop-btn {
+        font-size: 0.95rem;
+        padding: 10px 14px;
         width: 100%;
         text-align: left;
+        border-radius: 6px;
     }
+
+    /* 모바일 펼침 목록에선 밑줄 대신 옅은 배경으로 현재 페이지 표시 */
+    .menu > a.active::after,
+    .menu .nav-drop-btn.active::after { display: none; }
+    .menu a.active { background: rgba(255, 255, 255, 0.1); }
 
     /* 모바일: 드롭다운 대신 항상 펼친 하위 목록 */
     .nav-drop {
@@ -650,7 +697,7 @@ footer a:hover {
 
 @media (max-width: 576px) {
     .container {
-        width: 98%;
+        width: 100%;
     }
 
     .logo-picture {

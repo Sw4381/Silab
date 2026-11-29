@@ -1,40 +1,9 @@
 /* news.css - 보안 뉴스 검색 페이지 */
 
 /* ==================== 페이지 헤더 (research.css 톤 준용) ==================== */
-.page-header {
-    text-align: center;
-    padding: 10px 15px 20px;
-    margin-bottom: 25px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
-}
 
-.page-header h1 {
-    color: #005792;
-    font-size: 2.2em;
-    margin-bottom: 12px;
-    position: relative;
-    display: inline-block;
-}
 
-.page-header h1::after {
-    content: "";
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 2px;
-    background-color: #4facfe;
-}
 
-.page-header p {
-    color: #555;
-    font-size: 1em;
-    max-width: 600px;
-    margin: 15px auto 0;
-}
 
 /* ==================== 검색 카드 ==================== */
 .news-search-card {
@@ -407,9 +376,6 @@
 
 /* ==================== 반응형 ==================== */
 @media (max-width: 768px) {
-    .page-header h1 {
-        font-size: 1.8em;
-    }
 
     .news-search-form {
         flex-wrap: wrap;

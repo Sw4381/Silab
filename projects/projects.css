@@ -1,38 +1,7 @@
 /* ==================== 페이지 헤더 스타일 ==================== */
-.page-header {
-    text-align: center;
-    padding: 10px 15px 20px;
-    margin-bottom: 25px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
-}
 
-.page-header h1 {
-    color: #005792;
-    font-size: 2.2em;
-    margin-bottom: 12px;
-    position: relative;
-    display: inline-block;
-}
 
-.page-header h1::after {
-    content: "";
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 2px;
-    background-color: #4facfe;
-}
 
-.page-header p {
-    color: #555;
-    font-size: 1em;
-    max-width: 600px;
-    margin: 15px auto 0;
-}
 
 /* ==================== 프로젝트 섹션 스타일 ==================== */
 .project-section {
@@ -915,9 +884,6 @@
         gap: 10px;
     }
     
-    .page-header h1 {
-        font-size: 1.8em;
-    }
 
     .form-row {
         flex-direction: column;
@@ -990,13 +956,7 @@
         padding: 15px 12px;
     }
     
-    .page-header {
-        padding: 20px 12px 15px;
-    }
     
-    .page-header h1 {
-        font-size: 1.8em;
-    }
     
     .project-name {
         font-size: 0.95em;
@@ -1169,9 +1129,6 @@
         border: 1px solid #ccc;
     }
     
-    .page-header h1 {
-        color: #000;
-    }
     
     .section-title {
         color: #000;

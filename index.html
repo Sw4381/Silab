@@ -6,9 +6,9 @@
     <title>보안 지능 연구실</title>
     <link rel="icon" href="/image.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/common.css?v=34">
+    <link rel="stylesheet" href="/common.css?v=36">
     <link rel="stylesheet" href="/photo/photo.css?v=31">
-    <link rel="stylesheet" href="/index.css?v=31">
+    <link rel="stylesheet" href="/index.css?v=34">
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -152,25 +152,31 @@
         </div>
     </div>
 
-    <!-- ===================== HERO ===================== -->
+    <!-- ===================== HERO =====================
+         왼쪽: 남색 판 위 연구실 이름·소개·문의 / 오른쪽: 필터 없는 활동 사진 슬라이더.
+         (예전엔 사진 위에 제목을 얹어 얼굴과 현수막 글자를 가렸다) -->
     <section class="hero-section" id="heroSection">
-        <div class="hero-slider" id="slider-wrapper"></div>
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <p class="hero-badge"><i class="fas fa-university"></i> Gachon University · AI·Software</p>
-            <h1 class="hero-title">Security Intelligence Lab</h1>
-            <p class="hero-sub">최첨단 AI 기술과 심도 있는 데이터 분석을 융합하여 복잡한 보안 위협에 맞서고, 데이터 마이닝 · 기계학습 · 심층학습을 활용해 현장의 보안 문제를 깊이 있게 탐구하고 연구합니다.</p>
+        <div class="hero-panel">
+            <p class="hero-affil">가천대학교 AI·소프트웨어학부 스마트보안학과</p>
+            <h1 class="hero-title"><span>Security</span> <span>Intelligence Lab</span></h1>
+            <p class="hero-kr">보안 지능 연구실</p>
+            <p class="hero-sub">최첨단 AI 기술과 심도 있는 데이터 분석을 융합하여 복잡한 보안 위협에 맞서고, 데이터 마이닝, 기계학습, 심층학습을 활용해 현장의 보안 문제를 깊이 있게 탐구하고 연구합니다.</p>
+            <div class="hero-cta">
+                <button type="button" class="btn-primary" id="openContactBtn">연구실에 문의하기</button>
+                <a href="/research/research.html" class="btn-ghost">연구 분야 보기</a>
+            </div>
+            <p class="hero-recruit">연구에 관심 있는 학생을 찾습니다. 언제든 편하게 연락 주세요.</p>
         </div>
-        <div class="hero-dots" id="slider-dots"></div>
-    </section>
-
-    <!-- ===================== 학생 모집 (슬림 바) ===================== -->
-    <section class="join-strip">
-        <div class="join-strip-inner">
-            <span class="join-strip-text"><i class="fas fa-user-graduate"></i> 연구에 관심 있는 학생을 찾습니다. 언제든 편하게 연락 주세요.</span>
-            <button type="button" class="join-strip-btn" id="openContactBtn">
-                <i class="fas fa-paper-plane"></i> 연락하기
-            </button>
+        <!-- 연구실 현황 콘솔: 구성원·논문·과제·특허 수와 최근 게재 논문을 실제 DB 값으로 채운다 (index.js renderHeroLog).
+             밝은 테마(index.css)에선 숨김, 관제 테마(theme-console.css)에서만 보인다 -->
+        <aside class="hero-console" aria-label="연구실 현황">
+            <div class="hc-head"><span>silab@gachon:~</span><span class="hc-live">실시간 집계</span></div>
+            <ol class="hc-log" id="heroLog"></ol>
+        </aside>
+        <div class="hero-media">
+            <div class="hero-slider" id="slider-wrapper"></div>
+            <div class="hero-caption"><span>연구실 활동 사진</span><span id="heroCounter"></span></div>
+            <div class="hero-dots" id="slider-dots"></div>
         </div>
     </section>
 
@@ -193,44 +199,31 @@
         <!-- 주요 연구분야 -->
         <section class="content-section">
             <div class="section-heading">
-                <span class="section-tag">Research</span>
                 <h2>주요 연구분야</h2>
-                <p class="section-desc">보안 지능 연구실의 핵심 연구 주제입니다</p>
+                <a href="/research/research.html" class="section-link">연구 분야 자세히 보기</a>
             </div>
             <div class="research-grid" id="research-grid"></div>
         </section>
 
         <!-- 최근 논문 -->
-        <section class="content-section bg-light-section">
+        <section class="content-section">
             <div class="section-heading">
-                <span class="section-tag">Publications</span>
-                <h2>최근 논문</h2>
-                <p class="section-desc">최근 발표된 SCI 논문입니다</p>
+                <h2>최근 SCI 논문</h2>
+                <a href="/Publication/Publication.html" class="section-link">논문 전체 보기</a>
             </div>
             <div class="pub-grid" id="recentPubs">
-                <div class="feed-loading"><i class="fas fa-spinner fa-spin"></i> 로딩 중...</div>
-            </div>
-            <div class="section-more">
-                <a href="/Publication/Publication.html" class="more-link">
-                    모든 논문 보기 <i class="fas fa-arrow-right"></i>
-                </a>
+                <div class="feed-loading"><i class="fas fa-spinner fa-spin"></i> 불러오는 중</div>
             </div>
         </section>
 
         <!-- 진행 중인 프로젝트 -->
         <section class="content-section">
             <div class="section-heading">
-                <span class="section-tag">Projects</span>
-                <h2>진행 중인 프로젝트</h2>
-                <p class="section-desc">현재 수행 중인 연구 과제입니다</p>
+                <h2>진행 중인 연구 과제</h2>
+                <a href="/projects/projects.html" class="section-link">과제 전체 보기</a>
             </div>
             <div class="project-feed" id="recentProjects">
-                <div class="feed-loading"><i class="fas fa-spinner fa-spin"></i> 로딩 중...</div>
-            </div>
-            <div class="section-more">
-                <a href="/projects/projects.html" class="more-link">
-                    모든 프로젝트 보기 <i class="fas fa-arrow-right"></i>
-                </a>
+                <div class="feed-loading"><i class="fas fa-spinner fa-spin"></i> 불러오는 중</div>
             </div>
         </section>
 
@@ -300,6 +293,6 @@
 
     <script src="/config.js?v=30"></script>
     <script src="/common.js?v=41"></script>
-    <script src="/index.js?v=34"></script>
+    <script src="/index.js?v=35"></script>
 </body>
 </html>

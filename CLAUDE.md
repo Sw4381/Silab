@@ -17,7 +17,8 @@
 | 인증 | Firebase Authentication (이메일/비밀번호) |
 | 데이터베이스 | Firebase Realtime Database |
 | 이미지 저장 | Cloudinary (`dtgwtdf3q` / preset: `jfwl9ton`) |
-| 아이콘 | Font Awesome 6.0.0-beta3 (CDN) |
+| 아이콘 | Font Awesome 6.7.2 (CDN) |
+| 글꼴 | IBM Plex Sans + IBM Plex Sans KR (Google Fonts, common.css) |
 | Firebase SDK | v8.10.1 (CDN, compat 방식) |
 
 ---

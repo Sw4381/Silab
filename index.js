@@ -113,6 +113,7 @@ function renderSlider() {
     });
 
     currentSlideIndex = 0;
+    updateHeroCounter();
     clearInterval(slideInterval);
     if (allSlidesData.length > 1) {
         slideInterval = setInterval(nextSlide, 4000);
@@ -124,6 +125,16 @@ function goToSlide(index) {
     document.querySelectorAll('#slider-wrapper .slide').forEach((s, i) => s.classList.toggle('active', i === index));
     document.querySelectorAll('#slider-dots .dot').forEach((d, i)     => d.classList.toggle('active', i === index));
     currentSlideIndex = index;
+    updateHeroCounter();
+}
+
+// 사진 띠의 '03 / 07' 표시 (관제 테마에서만 보임)
+function updateHeroCounter() {
+    const el = document.getElementById('heroCounter');
+    if (!el) return;
+    const total = document.querySelectorAll('#slider-wrapper .slide').length;
+    const pad = n => String(n).padStart(2, '0');
+    el.textContent = total ? `${pad(currentSlideIndex + 1)} / ${pad(total)}` : '';
 }
 
 function nextSlide() {
@@ -464,11 +475,54 @@ function loadDynamicContent() {
         const patents  = patentsSnap.val()  || {};
 
         renderStats(members, pubs, curProj, pastProj, patents);
+        renderHeroLog(members, pubs, curProj, patents);
         renderRecentPubs(pubs);
         renderRecentProjects(curProj);
     }).catch(err => {
         console.error('동적 콘텐츠 로드 실패:', err);
     });
+}
+
+// 히어로 '연구실 현황' 콘솔. 숫자와 최근 논문은 모두 DB 실제 값.
+// 줄마다 animation-delay 를 줘서 한 줄씩 찍히듯 나타난다 (페이지에서 유일한 자동 연출).
+function renderHeroLog(members, pubs, curProj, patents) {
+    const log = document.getElementById('heroLog');
+    if (!log) return;
+    const n = obj => (obj ? Object.keys(obj).length : 0);
+    const students = n(members.phd) + n(members.ms) + n(members.bs);
+
+    // 최근 SCI 3건: 홈 '최근 논문'과 같은 기준 (publicationId 숫자 내림차순)
+    const pubNo = p => parseInt(String(p.publicationId || '').replace(/[^\d]/g, ''), 10) || 0;
+    const recent = Object.values(pubs.sci || {})
+        .sort((a, b) => pubNo(b) - pubNo(a) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+        .slice(0, 3)
+        .map(p => {
+            const venue = String(p.journal || p.conference || '');
+            const ym = venue.match(/(20\d{2})(?:[.\-\/]\s?(\d{1,2}))?/);
+            const when = ym ? (ym[2] ? `${ym[1]}.${ym[2].padStart(2, '0')}` : ym[1]) : '----.--';
+            const journal = venue.replace(/\s*\(\s*20\d{2}[^)]*\)/, '').replace(/,\s*(·|$)/, ' $1').trim();
+            return [when, journal];
+        });
+
+    const rows = [
+        ['cmd', 'silab status'],
+        ['kv', '재학 연구원', `<b>${students}</b>명`],
+        ['kv', 'SCI 논문', `<b>${n(pubs.sci)}</b>편`],
+        ['kv', '국내 논문', `<b>${n(pubs.kci)}</b>편`],
+        ['kv', '학회 발표', `<b>${n(pubs.other)}</b>건`],
+        ['kv', '진행 중 과제', `<b>${n(curProj)}</b>건`],
+        ['kv', '특허', `<b>${n(patents)}</b>건`],
+        ['cmd', 'tail -n 3 publications.log'],
+        ...recent.map(([when, journal]) => ['kv', when, escHtml(journal)])
+    ];
+
+    log.innerHTML = rows.map((r, i) => {
+        const delay = `style="animation-delay:${(i * 0.12).toFixed(2)}s"`;
+        const last = i === rows.length - 1 ? ' cursor' : '';
+        return r[0] === 'cmd'
+            ? `<li class="cmd${last}" ${delay}>${escHtml(r[1])}</li>`
+            : `<li class="${last.trim()}" ${delay}><span class="k">${escHtml(r[1])}</span><span class="v">${r[2]}</span></li>`;
+    }).join('');
 }
 
 function renderStats(members, pubs, curProj, pastProj, patents) {
@@ -540,22 +594,21 @@ function renderRecentPubs(pubs) {
     }
 
     recent.forEach(pub => {
-        const badgeClass = pub._type === 'sci' ? 'sci' : pub._type === 'kci' ? 'kci' : 'other';
-        const badgeLabel = pub._type === 'sci' ? 'SCI' : pub._type === 'kci' ? 'KCI' : 'Conf';
         const venue = pub.journal || pub.conference || '';
         // 연도는 별도 필드가 없고 저널란의 '(2026.11)' 같은 표기에서 뽑는다
         const ym = String(venue).match(/(20\d{2})(?:[.\-\/]\s?(\d{1,2}))?/);
         const when = ym ? (ym[2] ? `${ym[1]}.${ym[2].padStart(2, '0')}` : ym[1]) : '';
+        // 날짜는 오른쪽에 따로 보여주므로 저널명 뒤의 '(2026.11)'은 뗀다 (섹션 제목이 SCI라 배지도 생략)
+        const journal = String(venue).replace(/\s*\(\s*20\d{2}[^)]*\)/, '').replace(/,\s*(·|$)/, ' $1').trim();
         const card = document.createElement('div');
         card.className = 'pub-card';
         card.innerHTML = `
-            <span class="pub-badge ${badgeClass}">${badgeLabel}</span>
-            <div class="pub-title">${escHtml(pub.title || '(제목 없음)')}</div>
-            <div class="pub-meta">
-                <span>${escHtml(pub.authors || '')}</span>
-                ${when ? `<span>${escHtml(when)}</span>` : ''}
-                ${venue ? `<span>${escHtml(venue)}</span>` : ''}
+            <div class="pub-venue">
+                ${journal ? `<span class="pub-journal">${escHtml(journal)}</span>` : '<span></span>'}
+                ${when ? `<span class="pub-date">${escHtml(when)}</span>` : ''}
             </div>
+            <div class="pub-title">${escHtml(pub.title || '(제목 없음)')}</div>
+            ${pub.authors ? `<div class="pub-authors">${escHtml(pub.authors)}</div>` : ''}
         `;
         container.appendChild(card);
     });
