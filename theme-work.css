@@ -1,0 +1,341 @@
+/* ============================================================
+   theme-work.css — 업무 도구용 테마 (로그인 전용 페이지)
+   ------------------------------------------------------------
+   - 대상: SILab 업무관리(labnote), 실적 현황(performance), 멤버·팀 실적, Lab 인원 정보(roster).
+   - 공개 페이지의 관제 화면풍(theme-console.css)과 같은 상단 메뉴·푸터·강조색 계열을 쓰되,
+     작업 영역은 흰 바탕 + 진한 글자로 둔다. 교수님이 매일 직접 읽는 화면이라 가시성 우선:
+     글자 크기를 키우고, 회색 보조 글자의 대비를 높이고, 켜짐/선택 상태는 색을 채워 구분한다.
+   - 각 페이지 css 뒤에서 불러온다. 이 파일의 <link> 를 지우면 예전 모습으로 돌아간다.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --w-bg: #eef2f7;
+    --w-card: #ffffff;
+    --w-ink: #10203a;
+    --w-sub: #4a5970;          /* 흰 바탕 대비 7:1 이상 */
+    --w-line: #d3dce8;
+    --w-accent: #0a6cbf;       /* 관제 테마 하늘색(#6cc4ff)을 흰 바탕에서 읽히게 진하게 */
+    --w-accent-strong: #08579b;
+    --w-soft: #e5f0fb;
+    --w-signal: #6cc4ff;       /* 어두운 상단 띠 안에서만 쓰는 하늘색 */
+    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', Consolas, monospace;
+
+    /* common.css 토큰 */
+    --color-primary: var(--w-accent);
+    --color-accent: var(--w-accent);
+    --color-accent-mid: var(--w-accent);
+    --ink: var(--w-ink);
+    --line: var(--w-line);
+    --text-dark: var(--w-ink);
+    --text-medium: #2c3b52;
+    --text-light: var(--w-sub);
+    --text-muted: #56657b;
+    --bg-light: var(--w-bg);
+    --card-radius: 8px;
+    --card-shadow: 0 1px 2px rgba(16, 32, 58, 0.06);
+    --card-shadow-hover: 0 4px 14px rgba(16, 32, 58, 0.1);
+
+    /* worklog.css(업무관리가 공유) 토큰 */
+    --wl-ink: var(--w-ink);
+    --wl-sub: var(--w-sub);
+    --wl-line: var(--w-line);
+    --wl-accent: var(--w-accent);
+    --wl-accent-soft: var(--w-soft);
+}
+
+/* ---------- 바탕: 공개 페이지와 같은 격자를 아주 옅게 ---------- */
+body {
+    background-color: var(--w-bg);
+    background-image:
+        linear-gradient(rgba(18, 39, 74, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 39, 74, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    color: var(--w-ink);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body > .container { flex: 1 0 auto; }
+body > footer,
+.container > footer { margin-top: auto; }
+
+::selection { background: rgba(10, 108, 191, 0.22); }
+
+/* ---------- 상단 메뉴·푸터: 공개 페이지(관제 테마)와 같은 어두운 띠 ---------- */
+.navbar {
+    background: #0a1426;
+    border-bottom: 1px solid rgba(148, 178, 224, 0.16);
+}
+
+.menu a { color: #a9b8cf; }
+.menu a:hover,
+.menu a.active { color: #ffffff; }
+
+.menu > a.active::after,
+.menu .nav-drop-btn.active::after {
+    background: var(--w-signal);
+    box-shadow: 0 0 10px rgba(108, 196, 255, 0.6);
+}
+
+/* 업무관리 드롭다운 */
+.nav-drop-menu {
+    background: #0f1d35;
+    border: 1px solid rgba(148, 178, 224, 0.32);
+}
+
+.nav-drop-menu a { color: #d3deee; }
+.nav-drop-menu a.active { color: #ffffff; background: rgba(108, 196, 255, 0.16); }
+
+footer {
+    background: #071021;
+    border-top: 1px solid rgba(148, 178, 224, 0.16);
+}
+
+/* ---------- 페이지 제목: 공개 페이지와 같은 '>' 프롬프트 ---------- */
+.page-hero h1,
+.page-header h1,
+.wl-topbar h1 {
+    color: var(--w-ink);
+}
+
+.page-hero h1::before,
+.page-header h1::before,
+.wl-topbar h1::before {
+    content: '>';
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--w-accent);
+    margin-right: 0.35em;
+}
+
+.wl-topbar h1 i { display: none; }
+.page-hero p,
+.page-header p { color: var(--w-sub); }
+
+/* ---------- 공통 버튼 ---------- */
+.wl-btn.primary:hover,
+.ln-linkbox a:hover { background: var(--w-accent-strong); }
+
+/* 로그아웃 상태 안내 */
+.auth-gate h2 { color: var(--w-ink); }
+.auth-gate > i { color: var(--w-accent); }
+
+/* 안내 영역의 큰 자물쇠 아이콘 규칙(.auth-gate i, 3.5rem)이 버튼 안 아이콘까지 키워
+   '로그인하기' 버튼이 90px 높이로 커지고 아이콘은 버튼색과 같아 안 보이던 문제 */
+.auth-gate .gate-btn {
+    border-radius: 6px;
+    background: var(--w-accent);
+    border-color: var(--w-accent);
+}
+
+.auth-gate .gate-btn:hover { background: var(--w-accent-strong); }
+
+.auth-gate .gate-btn i {
+    font-size: 1em;
+    margin: 0;
+    color: inherit;
+}
+
+/* ============================================================
+   SILab 업무관리 (labnote)
+   ============================================================ */
+#lnApp {
+    --ln-bg: var(--w-bg);
+    --ln-card: var(--w-card);
+    --ln-ink: var(--w-ink);
+    --ln-sub: var(--w-sub);
+    --ln-line: var(--w-line);
+    --ln-accent: var(--w-accent);
+    --ln-soft: var(--w-soft);
+}
+
+/* 글자를 키운 만큼 왼쪽 메뉴를 넓힘 (280 → 310px). 임베드 전체폭 모드(.ln-embed-full)는 labnote.css 값 유지 */
+.ln-layout { grid-template-columns: 310px 1fr; }
+@media (max-width: 860px) { .ln-layout { grid-template-columns: 1fr; } }
+
+.ln-menu,
+.ln-body {
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(16, 32, 58, 0.05);
+}
+
+/* 본문 패널 네 귀퉁이에 공개 페이지와 같은 조준선 꺾쇠 (진한 파랑, 아주 짧게) */
+.ln-body { position: relative; }
+.ln-body::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    --xh: rgba(10, 108, 191, 0.7);
+    background:
+        linear-gradient(var(--xh), var(--xh)) top left / 12px 2px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) top left / 2px 12px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) top right / 12px 2px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) top right / 2px 12px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) bottom left / 12px 2px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) bottom left / 2px 12px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) bottom right / 12px 2px no-repeat,
+        linear-gradient(var(--xh), var(--xh)) bottom right / 2px 12px no-repeat;
+}
+
+/* 메뉴 트리 글자를 한 단계씩 키움 (예전 13~14px) */
+.ln-menu-head span { font-size: 13.5px; color: var(--w-sub); }
+.ln-fixed-row { font-size: 15px; color: var(--w-ink); }
+.ln-g-head { font-size: 15.5px; color: var(--w-ink); }
+.ln-i-head { font-size: 14.5px; color: #24344d; }
+.ln-s-head { font-size: 14px; color: #33435b; }
+
+/* 번호(1, 2-1, 90-1-1)는 고정폭 글꼴로 줄을 맞춘다 */
+.ln-num { font-family: var(--font-mono); font-weight: 600; }
+.ln-g-head .ln-num { font-size: 14px; }
+.ln-i-head .ln-num { font-size: 12.5px; color: var(--w-sub); }
+.ln-s-head .ln-num { font-size: 12px; color: #6a7890; }
+
+.ln-row .cnt { font-size: 11px; background: #e9eef5; color: var(--w-sub); }
+
+/* 선택된 항목은 왼쪽 막대 + 진한 글자로 확실히 */
+.ln-row:hover,
+.ln-fixed-row:hover { background: #edf3fa; }
+.ln-row.active,
+.ln-fixed-row.active {
+    background: var(--w-soft);
+    box-shadow: inset 3px 0 0 var(--w-accent);
+}
+.ln-row.active .label,
+.ln-fixed-row.active { color: var(--w-accent-strong); font-weight: 700; }
+
+.ln-menu-add:hover,
+.ln-tb.date-btn:hover { background: #d6e8f8; }
+.ln-tb.date-btn { border-color: #b7d4ee; }
+
+.ln-title { font-size: 22px; color: var(--w-ink); }
+.ln-crumb { font-size: 13px; color: var(--w-sub); }
+.ln-placeholder { font-size: 15px; color: var(--w-sub); }
+.ln-lbl { font-size: 12px; color: var(--w-sub); }
+
+.ln-editor,
+.ln-readonly {
+    color: #1c2b43;
+    border-radius: 6px;
+}
+
+.ln-editor:focus {
+    outline: none;
+    border-color: var(--w-accent);
+    box-shadow: 0 0 0 3px rgba(10, 108, 191, 0.15);
+}
+
+/* 툴바: 눌린 글자 크기 버튼(.on)은 색을 채워 표시 */
+.ln-tb { border-radius: 6px; }
+.ln-tb.size-btn.on {
+    background: var(--w-accent);
+    border-color: var(--w-accent);
+    color: #ffffff;
+}
+
+/* 캘린더: 날짜 숫자는 고정폭, 머리글은 진하게 */
+.ln-cal th { font-size: 13px; color: var(--w-ink); background: #eef3f9; }
+.ln-cal td .dnum { font-family: var(--font-mono); font-size: 13px; }
+.ln-evpop input:focus,
+.ln-evpop select:focus { border-color: var(--w-accent); }
+
+/* ============================================================
+   실적 현황 · 멤버/팀 실적 · 인원 정보 (performance.css 공유)
+   ============================================================ */
+
+/* 실적 보기 탭: 선택된 탭은 남색으로 채워 어느 화면인지 바로 보이게 */
+.perf-tabs {
+    background: #ffffff;
+    border: 1px solid var(--w-line);
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.perf-tab {
+    border-radius: 5px;
+    color: var(--w-sub);
+    font-size: 0.95em;
+}
+
+.perf-tab:hover { background: #edf3fa; color: var(--w-ink); }
+
+.perf-tab.active,
+.perf-tab.active:hover {
+    background: var(--w-ink);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+/* 카드·툴바·트래커 패널 */
+.card,
+.perf-toolbar,
+.track-section {
+    border: 1px solid var(--w-line);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(16, 32, 58, 0.05);
+}
+
+.ov-card:hover {
+    transform: none;
+    border-color: var(--w-accent);
+    box-shadow: 0 4px 14px rgba(16, 32, 58, 0.1);
+}
+
+.ov-title { color: var(--w-ink); font-size: 1.2em; }
+.ov-agency { font-size: 0.85em; }
+
+/* 진척률 숫자는 고정폭으로 크게 */
+.ov-overall-pct {
+    font-family: var(--font-mono);
+    font-size: 1.25em;
+    color: var(--w-accent-strong);
+}
+
+.ov-overall-sub { font-size: 0.85em; color: var(--w-sub); }
+.ov-bar { background: #e2e9f2; border-radius: 2px; }
+.ov-bar-fill { background: var(--w-accent); border-radius: 2px; }
+
+.ov-year { background: #f6f9fc; border-color: var(--w-line); border-radius: 6px; }
+.ov-year-head { font-size: 0.88em; color: var(--w-ink); }
+.ov-lack-chip { font-size: 0.86em; }
+
+.ov-years { gap: 6px; }
+.ov-yr-row { font-size: 0.88em; }
+.ov-yr-row.cur { background: var(--w-soft); box-shadow: inset 3px 0 0 var(--w-accent); }
+.ov-yr-label { color: var(--w-ink); }
+.ov-yr-pct,
+.ov-yr-rem { font-family: var(--font-mono); color: var(--w-sub); }
+
+.track-head h2,
+.matrix-head h2 { color: var(--w-ink); }
+
+/* 표: 머리글을 진하게, 글자를 한 단계 크게 */
+.tk-matrix,
+.perf-matrix { font-size: 0.93em; }
+
+.tk-matrix th,
+.tk-matrix td,
+.perf-matrix th,
+.perf-matrix td { border-color: var(--w-line); }
+
+.tk-matrix thead th,
+.perf-matrix thead th {
+    background: #e9eff7;
+    color: var(--w-ink);
+    font-weight: 700;
+}
+
+.perf-matrix .th-stage,
+.perf-matrix .th-year { background: #dde6f1; }
+
+.tb-btn { border-color: #c9d4e2; color: #24344d; border-radius: 6px; }
+.tb-btn:hover { background: #edf3fa; transform: none; }
+.tb-btn.primary { background: var(--w-accent); border-color: var(--w-accent); color: #ffffff; }
+.tb-btn.primary:hover { background: var(--w-accent-strong); }
+.tb-btn.active { background: var(--w-ink); border-color: var(--w-ink); color: #ffffff; }
+
+#projectSelect,
+#paperYearSel { border-color: #c9d4e2; color: var(--w-ink); }

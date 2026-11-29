@@ -475,7 +475,7 @@ function loadDynamicContent() {
         const patents  = patentsSnap.val()  || {};
 
         renderStats(members, pubs, curProj, pastProj, patents);
-        renderHeroLog(pubs, curProj);
+        renderHeroLog(curProj);
         renderRecentPubs(pubs);
         renderRecentProjects(curProj);
     }).catch(err => {
@@ -483,25 +483,12 @@ function loadDynamicContent() {
     });
 }
 
-// 히어로 '연구실 현황' 콘솔: 연구 분야 / 최근 게재 저널 / 최근 착수 과제.
+// 히어로 '연구실 현황' 콘솔: 연구 분야 / 최근 수상 / 최근 착수 과제.
 // ⚠ 건수(구성원·논문·특허 수 등)는 홈에 표시하지 않는다 — 교수님 지시(2026-11). 목록만 보여준다.
 // 줄마다 animation-delay 를 줘서 한 줄씩 찍히듯 나타난다 (페이지에서 유일한 자동 연출).
-function renderHeroLog(pubs, curProj) {
+function renderHeroLog(curProj) {
     const log = document.getElementById('heroLog');
     if (!log) return;
-
-    // 최근 SCI 3건: 홈 '최근 논문'과 같은 기준 (publicationId 숫자 내림차순)
-    const pubNo = p => parseInt(String(p.publicationId || '').replace(/[^\d]/g, ''), 10) || 0;
-    const recentPubs = Object.values(pubs.sci || {})
-        .sort((a, b) => pubNo(b) - pubNo(a) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
-        .slice(0, 3)
-        .map(p => {
-            const venue = String(p.journal || p.conference || '');
-            const ym = venue.match(/(20\d{2})(?:[.\-\/]\s?(\d{1,2}))?/);
-            const when = ym ? (ym[2] ? `${ym[1]}.${ym[2].padStart(2, '0')}` : ym[1]) : '';
-            const journal = venue.replace(/\s*\(\s*20\d{2}[^)]*\)/, '').replace(/,\s*(·|$)/, ' $1').trim();
-            return [when, journal];
-        });
 
     // 최근 착수 과제 2건: 과제 번호 내림차순, 기간의 시작 연월 + 과제명
     const projNo = p => { const m = String(p.name || '').match(/\[?\s*PJ?\s*(\d+)/i); return m ? parseInt(m[1], 10) : 0; };
@@ -514,17 +501,39 @@ function renderHeroLog(pubs, curProj) {
             return [m ? `${m[1]}.${m[2].padStart(2, '0')}` : '', String(p.name).replace(/^\s*\[[^\]]*\]\s*/, '')];
         });
 
-    const paint = cards => {
+    // 최근 수상 3건 (Other Activities 의 awards 노드). content 형식: '수상자들 - 대회·상 이름 (2026.06)'.
+    // 날짜는 photo.js awardSortKey 와 같은 규칙(내용 속 마지막 연.월 우선, 없으면 date 필드).
+    // 콘솔엔 수상자 이름은 빼고 대회·상 이름만 보여준다.
+    const awardKey = a => {
+        const re = /(\d{4})\s*[.\-\/년]\s*(\d{1,2})/g;
+        let m, last = null;
+        while ((m = re.exec(a.content || '')) !== null) last = m;
+        if (last && +last[2] >= 1 && +last[2] <= 12) return [+last[1] * 100 + +last[2], `${last[1]}.${last[2].padStart(2, '0')}`];
+        const dm = String(a.date || '').match(/^(\d{4})-(\d{2})/);
+        return dm ? [+dm[1] * 100 + +dm[2], `${dm[1]}.${dm[2]}`] : [0, ''];
+    };
+    const awardTitle = a => {
+        const parts = String(a.content || '').split(' - ');
+        const body = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+        return body.replace(/\s*\(\s*\d{4}[^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+    };
+
+    const paint = (cards, awards) => {
         // 연구 분야: 홈 연구분야 카드(관리자가 편집)의 부제·제목. 부제의 괄호는 뗀다.
         const focus = (cards || []).map(c => [String(c.subtitle || '').replace(/[()]/g, '').trim(), String(c.title || '')]);
+        const recentAwards = (awards || [])
+            .filter(a => a && a.content)
+            .map(a => ({ k: awardKey(a), t: awardTitle(a) }))
+            .sort((x, y) => y.k[0] - x.k[0])
+            .slice(0, 3);
         const rows = [];
         if (focus.length) {
             rows.push(['cmd', 'silab research --focus']);
             focus.forEach(([k, v]) => rows.push(['kv', k, escHtml(v)]));
         }
-        if (recentPubs.length) {
-            rows.push(['cmd', 'tail -n 3 publications.log']);
-            recentPubs.forEach(([when, journal]) => rows.push(['kv', when, `<b>${escHtml(journal)}</b>`]));
+        if (recentAwards.length) {
+            rows.push(['cmd', 'ls awards --recent']);
+            recentAwards.forEach(a => rows.push(['kv', a.k[1], `<b>${escHtml(a.t)}</b>`]));
         }
         if (recentProj.length) {
             rows.push(['cmd', 'ls projects --latest']);
@@ -539,9 +548,11 @@ function renderHeroLog(pubs, curProj) {
         }).join('');
     };
 
-    database.ref('home/researchCards').once('value')
-        .then(snap => paint(Object.values(snap.val() || {}).sort((a, b) => (a.order || 0) - (b.order || 0))))
-        .catch(() => paint([]));
+    const vals = snap => Object.values(snap.val() || {});
+    Promise.all([
+        database.ref('home/researchCards').once('value').then(vals).catch(() => []),
+        database.ref('awards').once('value').then(vals).catch(() => [])
+    ]).then(([cards, awards]) => paint(cards.sort((a, b) => (a.order || 0) - (b.order || 0)), awards));
 }
 
 function renderStats(members, pubs, curProj, pastProj, patents) {

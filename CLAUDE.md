@@ -55,7 +55,7 @@ Silab/
 
 ## 페이지별 역할
 
-- **index**: 메인 이미지 슬라이더 + 주요 연구분야 카드 + ⚠**건수·통계(구성원 수·논문 수·특허 수 등)는 홈에 표시하지 않는다(2026-11 교수님 지시)** — 히어로의 '연구실 현황' 콘솔(관제 테마에서만 보임, `renderHeroLog`)도 연구 분야·최근 게재 저널·최근 착수 과제 목록만 보여준다 + **최근 논문 3건**(**`publications/sci`만** — 2026-11 요청으로 KCI/학회 제외 — Publication 페이지와 같은 `publicationId` 숫자 내림차순으로 정렬한 상위 3건 — ⚠논문엔 `year` 필드가 없으니 year로 정렬하지 말 것, 연도 표시는 저널란의 `(2026.11)` 표기에서 추출) + **진행 중인 프로젝트**(`current projects` 전부, 과제 번호 `[PJ53]`/`[P52]` 내림차순 — 새 과제엔 `displayOrder`가 없어 그걸로 정렬하면 맨 아래에 붙음).
+- **index**: 메인 이미지 슬라이더 + 주요 연구분야 카드 + ⚠**건수·통계(구성원 수·논문 수·특허 수 등)는 홈에 표시하지 않는다(2026-11 교수님 지시)** — 히어로의 '연구실 현황' 콘솔(관제 테마에서만 보임, `renderHeroLog`)도 연구 분야·최근 수상·최근 착수 과제 목록만 보여준다 + **최근 논문 3건**(**`publications/sci`만** — 2026-11 요청으로 KCI/학회 제외 — Publication 페이지와 같은 `publicationId` 숫자 내림차순으로 정렬한 상위 3건 — ⚠논문엔 `year` 필드가 없으니 year로 정렬하지 말 것, 연도 표시는 저널란의 `(2026.11)` 표기에서 추출) + **진행 중인 프로젝트**(`current projects` 전부, 과제 번호 `[PJ53]`/`[P52]` 내림차순 — 새 과제엔 `displayOrder`가 없어 그걸로 정렬하면 맨 아래에 붙음).
 - **members**: 교수/학생 프로필 (사진, 소속, 연구분야)
 - **research**: 연구 주제 상세 설명
 - **projects**: 연구과제/프로젝트 목록 (연도별)
@@ -94,6 +94,8 @@ Silab/
 
 ### 공통
 - `common.css`는 모든 페이지에서 공유하므로 변경 시 전체 페이지 영향 확인
+- **테마 2종(2026-11)**: 공개 페이지(홈·Members·Research·Projects·과제 상세·Publications·Other Activities·News)는 `<head>` 끝에서 **`/theme-console.css`**(보안 관제 화면풍: 남색 밤바탕+격자, 강조 하늘색, 조준선 꺾쇠)를, 로그인 전용 도구(labnote·performance·member-/team-performance·roster)는 **`/theme-work.css`**(같은 어두운 상단 메뉴·푸터 + 흰 작업 영역, 교수님이 직접 보는 화면이라 **가시성 우선**: 글자 크게·대비 높게·선택 상태는 색 채움)를 각 페이지 css **뒤에** 불러온다. 새 페이지를 만들면 성격에 맞는 테마 링크를 같은 위치에 넣을 것. 링크를 지우면 테마 이전 모습으로 돌아간다.
+- **밝은 디자인 보관본**: 관제 테마 적용 직전 상태는 git 태그 **`light-design`** (`git show light-design`, 필요하면 `git checkout light-design -- <파일>`).
 - Firebase 설정값(apiKey 등)은 `index.js` 최상단에 있으며, 모든 `.js` 파일에 동일하게 존재
 - Firebase SDK는 v8 compat 방식 사용 — `firebase.database()`, `firebase.auth()` 형태 유지
 
