@@ -626,37 +626,45 @@
 
 .section-header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 14px;
     border-bottom: none;
 }
 
+/* 섹션 제목: 영문 + 한글, 아이콘 숨김 */
 .section-header h2 {
-    color: #0f2044;
-    font-size: 1.1em;
-    font-weight: 700;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 12px 5px 14px;
-    border-left: 3px solid #4facfe;
-    background: linear-gradient(90deg, rgba(79, 172, 254, 0.07), transparent);
-    border-radius: 0 5px 5px 0;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink, #12274a);
 }
 
-.section-header i {
-    color: #4facfe;
+.section-header h2 i { display: none; }
+
+.section-header h2 .st-kr {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted, #687588);
 }
 
 .count {
-    background-color: #f0f7ff;
-    color: #005792;
-    padding: 4px 10px;
-    border-radius: 15px;
-    font-weight: bold;
-    font-size: 0.85em;
-    border: 1px solid #e0f0ff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 87, 146, 0.2);
+    background: rgba(0, 87, 146, 0.06);
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
 }
 
 /* 각 섹션별 왼쪽 보더 + 상단 색상 바 */
@@ -679,131 +687,168 @@
 .other-section { border-left: 2px solid #6c757d; }
 .other-section::before { background: linear-gradient(90deg, #6c757d, #adb5bd); }
 
-/* CLS 방지 */
+/* ==================== 논문 목록 (2026-11 정리) ====================
+   한 줄 = 번호 | 제목·저자·게재처(+수상 배지, 요약 버튼) | 게재 연월
+   게재 연월은 저널 칸의 '(2026.11)'·'2025.10.' 같은 표기에서 뽑고(Publication.js pubDateOf),
+   날짜만 든 괄호는 게재처에서 뗀다. 수정 폼은 data-pub-* 원본 값을 읽는다. */
 .publication-list { min-height: 80px; }
 
-/* 논문 목록 스타일 */
 .publication-list {
     list-style: none;
     padding: 0;
     margin: 0;
+    border-top: 1px solid var(--line, #dde3ec);
 }
 
 .publication-item {
-    display: flex;
-    padding: 10px 14px;
-    margin-bottom: 8px;
-    background-color: #f8f9fa;
-    border-radius: var(--card-radius, 8px);
-    transition: var(--card-transition, all 0.3s ease);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    display: grid;
+    grid-template-columns: 5.2em minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 14px 6px;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line, #dde3ec);
+    border-radius: 0;
+    box-shadow: none;
     position: relative;
+    transition: background 0.15s ease;
 }
 
 .publication-item:hover {
-    background-color: #f0f7ff;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
-    transform: translateY(-2px);
+    background: rgba(0, 87, 146, 0.04);
+    box-shadow: none;
+    transform: none;
 }
 
 .publication-id {
-    min-width: 50px;
-    font-weight: bold;
-    color: #005792;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-top: 2px;
-    font-size: 0.9em;
+    justify-self: start;
+    padding: 2px 6px;
+    border: 1px solid rgba(0, 87, 146, 0.3);
+    border-radius: 3px;
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
+    white-space: nowrap;
 }
 
 .publication-content {
-    flex: 1;
-    position: relative;
+    min-width: 0;
 }
 
 .publication-title {
-    margin: 0 0 6px 0;
-    font-size: 1em;
-    line-height: 1.4;
-    color: #333;
+    margin: 0 0 4px;
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 .publication-title strong {
     font-weight: 600;
+    color: var(--ink, #12274a);
 }
 
 .publication-title a {
-    color: #005792;
+    color: inherit;
     text-decoration: none;
-    transition: color 0.2s ease;
 }
 
-.publication-title a:hover {
-    color: #4facfe;
+.publication-title a:hover strong {
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .publication-authors {
-    margin: 0 0 4px 0;
-    font-size: 0.9em;
-    color: #555;
+    margin: 0 0 3px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-light, #4f5d71);
 }
 
 .publication-journal {
     margin: 0;
-    font-size: 0.85em;
-    font-style: italic;
-    color: #666;
-}
-
-/* 수상 내역 강조 */
-.publication-journal .award {
-    color: #dc3545;
-    font-weight: bold;
+    font-size: 0.84rem;
     font-style: normal;
+    line-height: 1.5;
+    color: var(--text-muted, #687588);
 }
 
-/* paper / project page 링크 줄 */
+.pj-venue {
+    font-weight: 500;
+    color: var(--text-medium, #3e4a5c);
+}
+
+/* 수상: 배지 */
+.publication-journal .award {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #8a5a00;
+    background: #fff4dc;
+    border: 1px solid #f1d397;
+}
+
+.publication-date {
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted, #687588);
+    white-space: nowrap;
+}
+
+/* 요약·프로젝트 페이지 링크: 작은 버튼 */
 .publication-links {
-    margin: 6px 0 0 0;
-    font-size: 0.85em;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
+    margin: 8px 0 0;
 }
 
 .publication-links .pub-link {
-    color: #005792;
-    text-decoration: none;
-    font-weight: 500;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    transition: color 0.2s ease;
+    gap: 5px;
+    padding: 2px 9px;
+    border: 1px solid rgba(0, 87, 146, 0.3);
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
+    text-decoration: none;
 }
 
 .publication-links .pub-link:hover {
-    color: #4facfe;
-    text-decoration: underline;
+    background: rgba(0, 87, 146, 0.06);
 }
 
 .publication-links .pub-link i {
-    font-size: 0.9em;
+    font-size: 0.95em;
 }
 
-.publication-links .pub-link-sep {
-    color: #bbb;
-    margin: 0 2px;
-}
-
-/* [Summary] 링크 — 1장 요약 모달 열기 */
 .publication-links .pub-summary-link {
-    color: #b85c12;
-    font-weight: 600;
+    color: #b8560c;
+    border-color: rgba(227, 100, 20, 0.4);
 }
-.publication-links .pub-summary-link:hover { color: #e36414; }
+
+.publication-links .pub-summary-link:hover {
+    color: #b8560c;
+    background: rgba(227, 100, 20, 0.07);
+}
+
+/* 모바일: 번호는 제목 위 한 줄로 올려 폭을 아끼고, 섹션 제목은 자연스럽게 감기게 */
+@media (max-width: 768px) {
+    .section-header { flex-wrap: wrap; }
+    .section-header h2 { flex-wrap: wrap; row-gap: 2px; font-size: 1.12rem; }
+    .publication-item {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 6px;
+        padding: 12px 4px;
+    }
+    .publication-date {
+        justify-self: start;
+    }
+}
 
 /* 논문 1장 요약(Summary) 모달 — 현재 화면 위에 떠서 /Publication/summary/P###.html 을 iframe 으로 보여줌 */
 .pub-summary-modal {

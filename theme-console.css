@@ -628,6 +628,8 @@ footer {
 .project-section .section-title .st-kr { color: var(--c-muted); }
 
 /* ---------- Publications ---------- */
+.publication-list { border-top-color: var(--c-line); }
+
 .publication-item {
     background: transparent !important;
     border-color: var(--c-line) !important;
@@ -638,19 +640,40 @@ footer {
 
 .publication-id {
     color: var(--c-accent) !important;
+    border-color: rgba(108, 196, 255, 0.35);
     font-family: var(--font-mono);
 }
 
-.publication-item a,
 .publication-title,
-.publication-item strong { color: #ffffff !important; }
+.publication-title strong,
+.publication-title a { color: #ffffff !important; }
 
 .publication-authors { color: var(--c-text-2) !important; }
 .publication-journal { color: var(--c-muted) !important; }
+.pj-venue { color: var(--c-text) !important; }
+.publication-date { color: var(--c-muted); font-family: var(--font-mono); }
+
+.publication-journal .award,
+.award-highlight {
+    color: var(--c-alert) !important;
+    background: rgba(242, 179, 61, 0.1);
+    border-color: rgba(242, 179, 61, 0.45);
+}
+
+.publication-links .pub-link {
+    color: var(--c-accent) !important;
+    border-color: rgba(108, 196, 255, 0.35);
+}
+
+.publication-links .pub-link:hover { background: rgba(108, 196, 255, 0.08); }
+
 .publication-item a.pub-summary-link,
-.pub-summary-link { color: var(--c-alert) !important; }
-.award,
-.award-highlight { color: var(--c-alert) !important; }
+.pub-summary-link {
+    color: var(--c-alert) !important;
+    border-color: rgba(242, 179, 61, 0.45) !important;
+}
+
+.pub-summary-link:hover { background: rgba(242, 179, 61, 0.1) !important; }
 
 .count,
 .jif-badge {
@@ -659,6 +682,9 @@ footer {
     border-color: rgba(108, 196, 255, 0.3) !important;
     font-family: var(--font-mono);
 }
+
+.section-header h2 { color: #ffffff; }
+.section-header h2 .st-kr { color: var(--c-muted); }
 
 /* ---------- Other Activities ---------- */
 .patent-list li,

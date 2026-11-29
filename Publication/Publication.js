@@ -723,6 +723,25 @@ function setupMoreButtonListener() {
     }
 }
 
+// ---- 목록 표시용 정리 (2026-11) ----
+// 게재 연월: 저널 칸 '(2026.11)' · '2025.10. (vol..)' · '14.10 (2025): 733-738.' 등에서 첫 연도(+월)를 뽑는다
+function pubDateOf(journal) {
+    const t = String(journal || '');
+    // 1) 괄호 속 날짜 '(2023.7)' '(2025)'  2) 연.월 '2025.10.'  3) 단독 연도 (쪽수 '1919~1935' 는 제외)
+    const m = t.match(/\(\s*((?:19|20)\d{2})(?:\s*[.\-\/]\s*(\d{1,2}))?\.?\s*\)/)
+        || t.match(/((?:19|20)\d{2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/)
+        || t.match(/(?:^|[^\d~\-])((?:19|20)\d{2})(?![\d~\-])/);
+    return m ? (m[2] ? `${m[1]}.${m[2].padStart(2, '0')}` : m[1]) : '';
+}
+// 게재처: 날짜만 든 괄호 '(2026.11)' 는 오른쪽 날짜 칸과 겹치므로 뗀다 (vol·pages 는 그대로)
+function pubVenueOf(journal) {
+    return String(journal || '')
+        .replace(/\s*\(\s*(?:19|20)\d{2}(?:\s*[.\-\/]\s*\d{1,2})?\.?\s*\)/, '')
+        .replace(/,\s*(·|$)/, ' $1')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+}
+
 function createPublicationElement(publication) {
     const li = document.createElement('li');
     li.className = 'publication-item';
@@ -743,6 +762,13 @@ function createPublicationElement(publication) {
     const summary = publication.summary || '';
     li.setAttribute('data-project-url', projectUrl);
     li.setAttribute('data-summary', summary);
+    // 수정 폼은 화면 글자 대신 이 원본 값을 읽는다 (목록 모양을 바꿔도 수정이 깨지지 않게)
+    li.setAttribute('data-pub-id-text', publication.publicationId || '');
+    li.setAttribute('data-pub-title', publication.title || '');
+    li.setAttribute('data-pub-authors', publication.authors || '');
+    li.setAttribute('data-pub-journal', publication.journal || '');
+    li.setAttribute('data-pub-award', publication.award || '');
+    li.setAttribute('data-pub-url', publication.url || '');
 
     // URL 링크 처리
     const titleContent = publication.url ?
@@ -751,16 +777,18 @@ function createPublicationElement(publication) {
 
     // 수상 내역 처리
     const awardContent = publication.award ?
-        ` - <span class="award">${publication.award}</span>` : '';
+        `<span class="award">${publication.award}</span>` : '';
+    const pubDate = pubDateOf(publication.journal);
+    const venue = pubVenueOf(publication.journal);
     // 주의: JIF 백분위는 공개 목록에 표시하지 않음 (data 속성으로만 보관 → 수정 폼/멤버 실적에서 사용)
 
     // 링크 줄: 1장 요약이 있으면 [Summary](모달), 없으면 project page 링크 (paper 원문은 제목 클릭)
     const summaryUrl = resolveSummaryUrl(publication.publicationId);
     let linksContent = '';
     if (summaryUrl) {
-        linksContent = `<p class="publication-links"><a href="${summaryUrl}" class="pub-link pub-summary-link" data-title="[${escHtml(publication.publicationId)}] ${escHtml(publication.title || '')}"><i class="fas fa-file-lines"></i>[Summary]</a></p>`;
+        linksContent = `<p class="publication-links"><a href="${summaryUrl}" class="pub-link pub-summary-link" data-title="[${escHtml(publication.publicationId)}] ${escHtml(publication.title || '')}"><i class="fas fa-file-lines"></i>1장 요약</a></p>`;
     } else if (projectUrl) {
-        linksContent = `<p class="publication-links"><a href="${projectUrl}" target="_blank" rel="noopener" class="pub-link">[project page]</a></p>`;
+        linksContent = `<p class="publication-links"><a href="${projectUrl}" target="_blank" rel="noopener" class="pub-link"><i class="fas fa-up-right-from-square"></i>Project page</a></p>`;
     }
 
     // 논문 요약 줄
@@ -768,11 +796,11 @@ function createPublicationElement(publication) {
         `<p class="publication-summary">${summary}</p>` : '';
 
     li.innerHTML = `
-        <span class="publication-id">[${publication.publicationId}]</span>
+        <span class="publication-id">${publication.publicationId}</span>
         <div class="publication-content">
             <p class="publication-title">${titleContent}</p>
             <p class="publication-authors">${publication.authors}</p>
-            <p class="publication-journal">${publication.journal}${awardContent}</p>
+            <p class="publication-journal"><span class="pj-venue">${venue}</span>${awardContent}</p>
             ${linksContent}
             ${summaryContent}
             <div class="publication-actions" style="display: none;">
@@ -784,6 +812,7 @@ function createPublicationElement(publication) {
                 </button>
             </div>
         </div>
+        <span class="publication-date">${escHtml(pubDate)}</span>
     `;
     
     return li;
@@ -997,24 +1026,22 @@ window.editPublication = function(publicationId, publicationType) {
     }
     
     // 논문 정보 추출
-    const publicationIdText = publicationElement.querySelector('.publication-id').textContent.replace(/[\[\]]/g, '');
-    const publicationTitle = publicationElement.querySelector('.publication-title strong').textContent;
-    const publicationAuthors = publicationElement.querySelector('.publication-authors').textContent;
-    const journalElement = publicationElement.querySelector('.publication-journal');
-    const journalText = journalElement.textContent;
-    const awardElement = journalElement.querySelector('.award');
-    
-    // 저널과 수상 내역 분리
-    let publicationJournal = journalText;
-    let publicationAward = '';
-    if (awardElement) {
-        publicationAward = awardElement.textContent;
-        publicationJournal = journalText.replace(` - ${publicationAward}`, '');
+    // 원본 값은 data-pub-* 에 보관돼 있다 (2026-11 목록 정리로 화면 글자는 가공됨: 날짜 괄호 제거·수상 배지 등)
+    const ds = (name) => publicationElement.getAttribute('data-pub-' + name);
+    const publicationIdText = ds('id-text') != null ? ds('id-text')
+        : publicationElement.querySelector('.publication-id').textContent.replace(/[\[\]]/g, '');
+    const publicationTitle = ds('title') != null ? ds('title')
+        : publicationElement.querySelector('.publication-title strong').textContent;
+    const publicationAuthors = ds('authors') != null ? ds('authors')
+        : publicationElement.querySelector('.publication-authors').textContent;
+    const publicationJournal = ds('journal') != null ? ds('journal')
+        : publicationElement.querySelector('.publication-journal').textContent;
+    const publicationAward = ds('award') != null ? ds('award') : '';
+    let publicationUrl = ds('url');
+    if (publicationUrl == null) {
+        const linkElement = publicationElement.querySelector('.publication-title a');
+        publicationUrl = linkElement ? linkElement.href : '';
     }
-    
-    // URL 추출
-    const linkElement = publicationElement.querySelector('.publication-title a');
-    const publicationUrl = linkElement ? linkElement.href : '';
     
     const firebaseKey = publicationElement.getAttribute('data-firebase-key') || publicationId;
     

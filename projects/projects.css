@@ -274,14 +274,16 @@
     .project-item { padding: 16px; }
     .project-topline { flex-wrap: wrap; }
     .past-item .project-info {
-        grid-template-columns: 4.6em minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
-            "id name"
-            ".  period"
-            ".  fund"
-            ".  desc";
+            "id"
+            "name"
+            "period"
+            "fund"
+            "desc";
+        row-gap: 4px;
     }
-    .past-item .project-period { justify-self: start; margin: 2px 0; }
+    .past-item .project-period { justify-self: start; }
 }
 
 /* ==================== 세부사항 버튼 ==================== */
