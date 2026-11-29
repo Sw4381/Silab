@@ -7,14 +7,14 @@
     <link rel="icon" href="/image.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="/common.css?v=37">
-    <link rel="stylesheet" href="/photo/photo.css?v=31">
+    <link rel="stylesheet" href="/photo/photo.css?v=34">
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <!-- 보안 관제 화면풍 테마: 이 줄을 지우면 밝은 디자인으로 돌아간다 -->
-    <link rel="stylesheet" href="/theme-console.css?v=15">
+    <link rel="stylesheet" href="/theme-console.css?v=16">
 </head>
 <body>
     <!-- 헤더 -->
@@ -268,20 +268,20 @@
 
         <!-- 특허 섹션 -->
         <div class="section hidden" id="patents">
-            <h2><i class="fas fa-certificate"></i> Patents</h2>
+            <h2><i class="fas fa-certificate"></i> Patents <span class="st-kr">특허</span></h2>
             <ul class="patent-list"></ul>
         </div>
 
         <!-- 수상 내역 섹션 -->
         <div class="section hidden" id="awards">
-            <h2><i class="fas fa-trophy"></i> Awards</h2>
+            <h2><i class="fas fa-trophy"></i> Awards <span class="st-kr">수상</span></h2>
             <ul class="award-list"></ul>
         </div>
 
         <!-- Photo Gallery -->
         <div class="section hidden" id="photos">
             <h2 class="photo-header">
-                <span><i class="fas fa-camera"></i> Photo Gallery</span>
+                <span><i class="fas fa-camera"></i> Photo Gallery <span class="st-kr">활동 사진</span></span>
                 <div class="photo-header-actions">
                     <button class="photo-header-btn" id="photoViewAllBtn" type="button">
                         <i class="fas fa-th"></i> 전체 보기
@@ -301,7 +301,7 @@
                 <!-- ✅ YEAR CARDS -->
                 <div class="photo-subsection">
                     <div class="photo-subsection-title">
-                        <i class="fas fa-calendar-alt"></i> 년도별 보기
+                        <i class="fas fa-calendar-alt"></i> 연도별
                     </div>
                     <div class="photo-years" id="photoYears">
                         <!-- JS로 년도 카드 생성 -->
@@ -311,7 +311,7 @@
                 <!-- ✅ CATEGORY CARDS -->
                 <div class="photo-subsection">
                     <div class="photo-subsection-title">
-                        <i class="fas fa-folder-open"></i> 카테고리별 보기
+                        <i class="fas fa-folder-open"></i> 카테고리별
                     </div>
                     <div class="photo-categories" id="photoCategories">
                         <!-- JS로 카테고리 카드 생성 -->
@@ -421,6 +421,6 @@
 
     <script src="/config.js?v=30"></script>
     <script src="/common.js?v=41"></script>
-    <script src="/photo/photo.js?v=31"></script>
+    <script src="/photo/photo.js?v=33"></script>
 </body>
 </html>

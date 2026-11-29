@@ -123,6 +123,44 @@ async function loadAwardsFromDatabase() {
     }
 }
 
+// ---- 목록 표시용 정리 (2026-11) ----
+// 특허 '발명 명칭, (10-2846030, 2025.8)' → 명칭 / 번호 '10-2846030' / 연월 '2025.08'
+function splitPatent(content) {
+    const t = String(content || '').trim();
+    const m = t.match(/^(.*?)[,\s]*\(([^()]*)\)\s*$/);
+    if (!m) return { title: t, number: '', date: '' };
+    const inner = m[2].trim();
+    const cut = inner.lastIndexOf(',');
+    let number = inner, date = '';
+    if (cut >= 0 && /\d{4}/.test(inner.slice(cut + 1))) {
+        number = inner.slice(0, cut).trim();
+        date = inner.slice(cut + 1).trim();
+    }
+    const dm = date.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})/);
+    if (dm) date = `${dm[1]}.${dm[2].padStart(2, '0')}`;
+    return { title: m[1].trim(), number, date };
+}
+
+// 수상 '수상자들 - 대회·상 이름 (2025.10)' → 대회·상 이름 / 수상자 / 연월.
+// highlight(상 이름)가 제목 안에 있으면 제목에서 떼어 배지로 따로 보여준다.
+function splitAward(award) {
+    const t = String(award.content || '').trim();
+    const cut = t.indexOf(' - ');
+    let who = '', title = t;
+    if (cut >= 0) { who = t.slice(0, cut).trim(); title = t.slice(cut + 3).trim(); }
+    title = title.replace(/\s*\(\s*\d{4}[^)]*\)\s*$/, '').trim();
+    const key = awardSortKey(award);
+    const date = key ? `${Math.floor(key / 10000)}.${String(Math.floor(key / 100) % 100).padStart(2, '0')}` : '';
+    let badge = '';
+    const hl = String(award.highlight || '').trim();
+    if (hl && title.indexOf(hl) >= 0) {
+        badge = hl;
+        title = title.replace(hl, ' ').replace(/\s{2,}/g, ' ').trim();
+    }
+    title = title.replace(/\s*[-–]\s*$/, '').trim();   // 'Mobisec) - Best Workshop' 에서 상 이름을 뗀 뒤 남는 '-'
+    return { who, title, date, badge };
+}
+
 function addPatentToDOM(patent) {
     const patentList = document.querySelector('.patent-list');
     if (!patentList) return;
@@ -131,9 +169,18 @@ function addPatentToDOM(patent) {
     li.setAttribute('data-patent-id', patent.id);
     li.setAttribute('data-firebase', 'true');
     li.setAttribute('data-firebase-key', patent.key || patent.id);
+    // 수정 폼은 화면 글자 대신 이 원본 값을 읽는다
+    li.setAttribute('data-raw-number', patent.patentNumber || '');
+    li.setAttribute('data-raw-content', patent.content || '');
 
+    const p = splitPatent(patent.content);
     li.innerHTML = `
-        <strong>[${patent.patentNumber}]</strong> ${patent.content}
+        <span class="act-id">${escHtml(patent.patentNumber)}</span>
+        <div class="act-body">
+            <p class="act-title">${escHtml(p.title)}</p>
+            ${p.number ? `<p class="act-meta mono">${escHtml(p.number)}</p>` : ''}
+        </div>
+        <span class="act-date">${escHtml(p.date)}</span>
         <div class="item-actions" style="display: none;">
             <button class="edit-item-btn" onclick="editPatent('${patent.id}')" style="display: none;">
                 <i class="fas fa-edit"></i> 수정
@@ -171,14 +218,17 @@ function addAwardToDOM(award) {
     li.setAttribute('data-firebase', 'true');
     li.setAttribute('data-firebase-key', award.key || award.id);
     li.setAttribute('data-date', award.date || '');
+    // 수정 폼은 화면 글자 대신 이 원본 값을 읽는다
+    li.setAttribute('data-raw-content', award.content || '');
+    li.setAttribute('data-raw-highlight', award.highlight || '');
 
-    let content = award.content;
-    if (award.highlight) {
-        content = content.replace(award.highlight, `<span class="award-highlight">${award.highlight}</span>`);
-    }
-
+    const a = splitAward(award);
     li.innerHTML = `
-        ${content}
+        <div class="act-body">
+            <p class="act-title">${escHtml(a.title)}${a.badge ? `<span class="award-highlight">${escHtml(a.badge)}</span>` : ''}</p>
+            ${a.who ? `<p class="act-meta">${escHtml(a.who)}</p>` : ''}
+        </div>
+        <span class="act-date">${escHtml(a.date)}</span>
         <div class="item-actions" style="display: none;">
             <button class="edit-item-btn" onclick="editAward('${award.id}')" style="display: none;">
                 <i class="fas fa-edit"></i> 수정
@@ -480,13 +530,17 @@ window.editPatent = function(patentId) {
         return;
     }
 
-    const patentNumber = patentElement.querySelector('strong').textContent.replace(/[\[\]]/g, '');
-    const clonedElement = patentElement.cloneNode(true);
-    const actionsDiv = clonedElement.querySelector('.item-actions');
-    if (actionsDiv) actionsDiv.remove();
-
-    let fullText = clonedElement.textContent.trim();
-    const content = fullText.replace(`[${patentNumber}]`, '').trim();
+    // 원본 값은 data-raw-* 에 있다 (2026-11 목록 정리로 화면 글자는 나뉘어 표시됨)
+    let patentNumber = patentElement.getAttribute('data-raw-number');
+    let content = patentElement.getAttribute('data-raw-content');
+    if (patentNumber == null || content == null) {
+        const strongEl = patentElement.querySelector('strong');
+        patentNumber = strongEl ? strongEl.textContent.replace(/[\[\]]/g, '') : '';
+        const clonedElement = patentElement.cloneNode(true);
+        const actionsDiv = clonedElement.querySelector('.item-actions');
+        if (actionsDiv) actionsDiv.remove();
+        content = clonedElement.textContent.trim().replace(`[${patentNumber}]`, '').trim();
+    }
 
     const firebaseKey = patentElement.getAttribute('data-firebase-key') || patentId;
 
@@ -612,14 +666,18 @@ window.editAward = function(awardId) {
         return;
     }
 
-    const highlightElement = awardElement.querySelector('.award-highlight');
-    const highlight = highlightElement ? highlightElement.textContent : '';
-
-    const clonedElement = awardElement.cloneNode(true);
-    const actionsDiv = clonedElement.querySelector('.item-actions');
-    if (actionsDiv) actionsDiv.remove();
-
-    let content = clonedElement.textContent.trim();
+    // 원본 값은 data-raw-* 에 있다 (2026-11 목록 정리로 상 이름은 배지로 떼어 표시됨)
+    let highlight = awardElement.getAttribute('data-raw-highlight');
+    let content = awardElement.getAttribute('data-raw-content');
+    if (content == null) {
+        const highlightElement = awardElement.querySelector('.award-highlight');
+        highlight = highlightElement ? highlightElement.textContent : '';
+        const clonedElement = awardElement.cloneNode(true);
+        const actionsDiv = clonedElement.querySelector('.item-actions');
+        if (actionsDiv) actionsDiv.remove();
+        content = clonedElement.textContent.trim();
+    }
+    if (highlight == null) highlight = '';
     const firebaseKey = awardElement.getAttribute('data-firebase-key') || awardId;
     const existingDate = awardElement.getAttribute('data-date') || '';
 
@@ -1164,18 +1222,12 @@ function renderCategoryCards() {
         card.dataset.category = cat;
 
         card.innerHTML = `
-            <div class="photo-category-topbar">
-                <div class="photo-category-name">
-                    <i class="fas fa-folder-open"></i> ${cat}
-                </div>
-                <div class="photo-category-badge">${list.length}장</div>
-            </div>
             <div class="photo-category-thumbs">
                 ${createThumbImgs(list, CATEGORY_THUMB_COUNT, cat)}
             </div>
-            <div class="photo-category-footer">
-                <span>대표사진 ${Math.min(CATEGORY_THUMB_COUNT, list.length)}장</span>
-                <span class="cta">보기 <i class="fas fa-arrow-right"></i></span>
+            <div class="photo-category-topbar">
+                <div class="photo-category-name">${cat}</div>
+                <div class="photo-category-badge">${list.length}장</div>
             </div>
         `;
 
@@ -1203,18 +1255,12 @@ function renderYearCards() {
         card.dataset.year = y;
 
         card.innerHTML = `
-            <div class="photo-category-topbar">
-                <div class="photo-category-name">
-                    <i class="fas fa-calendar-alt"></i> ${y}년
-                </div>
-                <div class="photo-category-badge">${list.length}장</div>
-            </div>
             <div class="photo-category-thumbs">
                 ${createThumbImgs(list, CATEGORY_THUMB_COUNT, `${y}년`)}
             </div>
-            <div class="photo-category-footer">
-                <span>대표사진 ${Math.min(CATEGORY_THUMB_COUNT, list.length)}장</span>
-                <span class="cta">보기 <i class="fas fa-arrow-right"></i></span>
+            <div class="photo-category-topbar">
+                <div class="photo-category-name">${y}</div>
+                <div class="photo-category-badge">${list.length}장</div>
             </div>
         `;
 

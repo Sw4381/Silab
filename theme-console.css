@@ -687,11 +687,38 @@ footer {
 .section-header h2 .st-kr { color: var(--c-muted); }
 
 /* ---------- Other Activities ---------- */
+.patent-list,
+.award-list { border-top-color: var(--c-line); }
+
 .patent-list li,
 .award-list li {
     background: transparent !important;
     border-color: var(--c-line) !important;
     color: var(--c-text-2) !important;
+}
+
+.patent-list li:hover,
+.award-list li:hover { background: rgba(108, 196, 255, 0.05) !important; }
+
+.act-id { color: var(--c-accent); border-color: rgba(108, 196, 255, 0.35); font-family: var(--font-mono); }
+.act-title { color: #ffffff !important; }
+.act-meta { color: var(--c-muted) !important; }
+.act-meta.mono,
+.act-date { font-family: var(--font-mono); color: var(--c-muted); }
+
+.award-highlight {
+    color: var(--c-alert) !important;
+    background: rgba(242, 179, 61, 0.1);
+    border-color: rgba(242, 179, 61, 0.45);
+}
+
+.section h2 .st-kr { color: var(--c-muted); }
+.photo-subsection-title { color: var(--c-text) !important; }
+.photo-header-btn {
+    background: transparent !important;
+    color: var(--c-text-2) !important;
+    border: 1px solid var(--c-line-strong) !important;
+    border-radius: 4px !important;
 }
 
 .activities-header,
@@ -706,6 +733,9 @@ footer {
     color: var(--c-text-2);
 }
 
+.photo-category-card:hover { border-color: rgba(108, 196, 255, 0.55) !important; }
+.photo-category-name { color: #ffffff !important; font-family: var(--font-mono); }
+.photo-category-badge { color: var(--c-muted) !important; }
 .photo-category-thumbs { background: var(--c-surface-2) !important; }
 .photo-hint { background: transparent !important; color: var(--c-muted) !important; }
 

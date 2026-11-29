@@ -444,26 +444,35 @@
     z-index: 0;
 }
 
+/* 섹션 제목: 영문 + 한글, 아이콘 숨김 (2026-11 정리) */
 .section h2 {
-    color: #0f2044;
-    font-size: 1.1em;
-    font-weight: 700;
-    margin-bottom: 14px;
-    padding: 5px 12px 5px 14px;
-    border-left: 3px solid #4facfe;
-    background: linear-gradient(90deg, rgba(79, 172, 254, 0.07), transparent);
-    border-radius: 0 5px 5px 0;
-    border-bottom: none;
-    position: relative;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink, #12274a);
+    position: relative;
 }
 
-.section h2 i {
-    margin-right: 8px;
-    color: #4facfe;
+.section h2 i { display: none; }
+
+.section h2 .st-kr {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted, #687588);
 }
+
+/* 사진 섹션 제목은 오른쪽에 '전체 보기' 버튼 */
+.section h2.photo-header { justify-content: space-between; align-items: center; }
+.section h2.photo-header > span { display: inline-flex; align-items: baseline; gap: 10px; }
+.photo-header-btn i { display: inline-block; }
 
 /* 섹션 네비 */
 .section-nav {
@@ -504,32 +513,117 @@
     transform: translateY(-2px);
 }
 
-/* 특허/수상 */
-#patents { border-left: 3px solid #4facfe; display: block; }
-#awards  { border-left: 3px solid #28a745; display: block; }
+/* 특허/수상 (2026-11 정리)
+   특허: 번호 | 발명 명칭 + 등록번호 | 연월     수상: 대회·상 이름(+상 이름 배지) + 수상자 | 연월
+   값 정리는 photo.js splitPatent · splitAward, 수정 폼은 data-raw-* 원본 값을 읽는다 */
+#patents, #awards { display: block; }
 
-.patent-list, .award-list { list-style: none; padding: 0; }
+.patent-list, .award-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line, #dde3ec);
+}
 
 .patent-list li, .award-list li {
-    margin-bottom: 7px;
-    padding: 10px 14px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-    transition: all 0.3s ease;
+    display: grid;
+    column-gap: 16px;
+    align-items: baseline;
+    margin: 0;
+    padding: 13px 6px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line, #dde3ec);
+    border-radius: 0;
+    box-shadow: none;
     position: relative;
-    font-size: 0.92em;
+    font-size: 1rem;
+    transition: background 0.15s ease;
 }
+
+.patent-list li { grid-template-columns: 4.6em minmax(0, 1fr) auto; }
+.award-list li { grid-template-columns: minmax(0, 1fr) auto; }
 
 .patent-list li:hover, .award-list li:hover {
-    background: #f0f7ff;
-    transform: translateY(-2px);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.07);
+    background: rgba(0, 87, 146, 0.04);
+    transform: none;
+    box-shadow: none;
 }
 
-.award-list li { background: #f8fff8; }
-.award-list li:hover { background: #f0fff0; }
-.award-highlight { color: #dc3545; font-weight: bold; }
+.patent-list li > .item-actions,
+.award-list li > .item-actions {
+    grid-column: 1 / -1;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.act-id {
+    justify-self: start;
+    padding: 2px 6px;
+    border: 1px solid rgba(0, 87, 146, 0.3);
+    border-radius: 3px;
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary, #005792);
+    white-space: nowrap;
+}
+
+.act-body { min-width: 0; }
+
+.act-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink, #12274a);
+}
+
+.act-meta {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-muted, #687588);
+}
+
+.act-meta.mono {
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.8rem;
+}
+
+.act-date {
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted, #687588);
+    white-space: nowrap;
+}
+
+/* 수상의 상 이름(highlight): 배지 */
+.award-highlight {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    vertical-align: 1px;
+    color: #8a5a00;
+    background: #fff4dc;
+    border: 1px solid #f1d397;
+}
+
+@media (max-width: 768px) {
+    .patent-list li {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 6px;
+    }
+    .award-list li {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 4px;
+    }
+    .act-id, .act-date { justify-self: start; }
+}
 
 /* ==================== Photo 개편 UI ==================== */
 #photos { border-left: 3px solid #ffc107; display: none; }
@@ -564,94 +658,96 @@
 }
 
 .photo-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #f8fbff;
-    border: 1px solid #e6f2ff;
-    color: #2a5d9f;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 0.92em;
+    display: block;
+    background: none;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted, #687588);
 }
+
+.photo-hint i { display: none; }
 
 .photo-categories {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-top: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
 }
 
+/* 연도·카테고리 카드: 사진 묶음(큰 사진 1 + 작은 사진 2)이 먼저, 아래에 이름과 장수 */
 .photo-category-card {
+    display: flex;
+    flex-direction: column;
     background: var(--bg-white, #fff);
-    border-radius: var(--card-radius, 12px);
+    border: 1px solid var(--line, #dde3ec);
+    border-radius: 4px;
     overflow: hidden;
-    box-shadow: var(--card-shadow, 0 2px 8px rgba(0,0,0,0.08));
-    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: none;
     cursor: pointer;
-    transition: var(--card-transition, all 0.25s ease);
+    transition: border-color 0.2s ease;
 }
 
 .photo-category-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--card-shadow-hover, 0 12px 28px rgba(0,0,0,0.12));
-}
-
-.photo-category-topbar {
-    padding: 14px 14px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.photo-category-name {
-    font-weight: 700;
-    color: #005792;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.photo-category-badge {
-    background: #4facfe;
-    color: #fff;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.82em;
-    font-weight: 600;
+    transform: none;
+    box-shadow: none;
+    border-color: var(--color-primary, #005792);
 }
 
 .photo-category-thumbs {
+    order: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));   /* 세로로 긴 사진이 칸을 늘려 아래 글자를 덮지 않게 */
     gap: 2px;
-    height: 150px;
-    background: #f2f2f2;
+    height: 180px;
+    overflow: hidden;
+    background: #e9eef5;
 }
 
 .photo-category-thumbs img {
     width: 100%;
-    height: 150px;
+    height: 100%;
+    min-height: 0;
     object-fit: cover;
     display: block;
 }
 
-.photo-category-footer {
-    padding: 12px 14px 14px;
-    color: #666;
-    font-size: 0.9em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.photo-category-thumbs img:first-child {
+    grid-row: 1 / 3;
 }
 
-.photo-category-footer .cta {
-    color: #2a5d9f;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.photo-category-topbar {
+    order: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 14px 14px;
 }
+
+.photo-category-name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink, #12274a);
+}
+
+.photo-category-name i { display: none; }
+
+.photo-category-badge {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    font-family: var(--font-mono, var(--font-en));
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted, #687588);
+}
+
+.photo-category-footer { display: none; }
 
 /* 갤러리 뷰 */
 .photo-gallery-toolbar {
@@ -1060,8 +1156,8 @@
 /* 년도 카드 그리드 */
 .photo-years {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));   /* 카테고리 카드와 같은 폭 */
+    gap: 14px;
     margin-top: 12px;
 }
 
@@ -1070,14 +1166,11 @@
     margin-top: 18px;
 }
 .photo-subsection-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    color: #005792;
-    margin: 8px 0 6px;
-    font-size: 0.98em;
-    opacity: 0.95;
+    display: block;
+    margin: 18px 0 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink, #12274a);
 }
 
 /* 갤러리 우측 버튼 */
