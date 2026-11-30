@@ -171,6 +171,35 @@ function setupSessionTimeout() {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+    // 밝게/어둡게 전환 버튼: 두 테마 링크(#themeLight·#themeDark)가 있는 공개 페이지에만 붙인다.
+    // 첫 적용은 각 페이지 <head> 의 짧은 스크립트가 그리기 전에 한다. 선택은 localStorage 'silab-theme'.
+    (function setupThemeToggle() {
+        var light = document.getElementById('themeLight');
+        var dark = document.getElementById('themeDark');
+        var slot = document.querySelector('.navbar .auth-section');
+        if (!light || !dark || !slot) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-toggle';
+        function paint() {
+            var isDark = dark.media === 'all';
+            var label = isDark ? '밝은 화면으로 보기' : '어두운 화면으로 보기';
+            btn.innerHTML = '<i class="fas ' + (isDark ? 'fa-sun' : 'fa-moon') + '" aria-hidden="true"></i>';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        btn.addEventListener('click', function () {
+            var toDark = dark.media !== 'all';
+            dark.media = toDark ? 'all' : 'not all';
+            light.media = toDark ? 'not all' : 'all';
+            document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
+            try { localStorage.setItem('silab-theme', toDark ? 'dark' : 'light'); } catch (e) {}
+            paint();
+        });
+        paint();
+        slot.insertBefore(btn, slot.firstChild);
+    })();
+
     // 푸터 저작권 연도는 매년 손으로 고치지 않도록 올해로 자동 표시
     var thisYear = String(new Date().getFullYear());
     document.querySelectorAll('.footer-copy').forEach(function (el) {

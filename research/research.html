@@ -6,7 +6,7 @@
     <title>Research - 보안 지능 연구실</title>
     <link rel="icon" href="/image.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/common.css?v=38">
+    <link rel="stylesheet" href="/common.css?v=39">
     <link rel="stylesheet" href="/research/research.css?v=33">
     <link rel="stylesheet" href="/photo/photo.css?v=34">
 
@@ -15,7 +15,10 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <!-- 보안 관제 화면풍 테마: 이 줄을 지우면 밝은 디자인으로 돌아간다 -->
-    <link rel="stylesheet" href="/theme-console.css?v=19">
+    <link rel="stylesheet" href="/theme-console.css?v=19" id="themeLight">
+    <link rel="stylesheet" href="/theme-console-dark.css?v=1" id="themeDark" media="not all">
+    <!-- 밝게/어둡게 선택(상단 메뉴 해·달 버튼, common.js). 화면을 그리기 전에 적용해 깜빡임을 막는다 -->
+    <script>try{if(localStorage.getItem('silab-theme')==='dark'){document.getElementById('themeLight').media='not all';document.getElementById('themeDark').media='all';document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
 </head>
 <body>
     <!-- 헤더 -->
@@ -191,7 +194,7 @@
     </div>
 
     <script src="/config.js?v=30"></script>
-    <script src="/common.js?v=41"></script>
+    <script src="/common.js?v=42"></script>
     <script src="/research/research.js?v=33"></script>
 </body>
 </html>

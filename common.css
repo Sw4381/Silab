@@ -270,6 +270,32 @@ body {
     height: auto;
 }
 
+/* ==================== 밝게/어둡게 전환 버튼 (공개 페이지 상단 메뉴, common.js 가 붙임) ==================== */
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 178, 224, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d3deee;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.theme-toggle:hover {
+    color: #ffffff;
+    border-color: #6cc4ff;
+    background: rgba(108, 196, 255, 0.14);
+}
+.theme-toggle:focus-visible {
+    outline: 2px solid #6cc4ff;
+    outline-offset: 2px;
+}
+
 /* ==================== 로그인/로그아웃 버튼 (공통) ==================== */
 .auth-section {
     display: flex;
