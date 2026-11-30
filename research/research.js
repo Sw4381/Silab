@@ -245,7 +245,7 @@ function createResearchCard(key, item) {
         `<li>${m}</li>`
     ).join('');
 
-    const imageUrl = item.image || 'https://via.placeholder.com/600x220/4facfe/ffffff?text=Research';
+    const imageUrl = item.image || '';
     const imageUrlSafe = imageUrl.replace(/'/g, "\\'");
 
     const showEdit = currentUser && editMode;
@@ -260,7 +260,7 @@ function createResearchCard(key, item) {
     div.innerHTML = `
         ${actionsHtml}
         <div class="card-image">
-            <img ${diagramAttrs(imageUrl)} alt="${item.title || '연구'}" loading="lazy" decoding="async" onerror="this.removeAttribute('srcset'); this.src='https://via.placeholder.com/600x220/4facfe/ffffff?text=Research'">
+            <img ${diagramAttrs(imageUrl)} alt="${item.title || '연구'}" loading="lazy" decoding="async" onerror="this.onerror=null; this.removeAttribute('srcset'); this.style.visibility='hidden'">
         </div>
 
         <div class="slide-header">
@@ -298,7 +298,7 @@ function createResearchCard(key, item) {
             <div class="proposed-title">PROPOSED METHOD</div>
             <div class="proposed-content">
                 <div class="method-image">
-                    <img src="${imageUrl}" alt="연구 방법론" onerror="this.src='https://via.placeholder.com/800x400?text=Research+Method+Diagram'">
+                    <img src="${imageUrl}" alt="연구 방법론" onerror="this.onerror=null; this.style.display='none'">
                 </div>
                 <div class="method-description">
                     <ul>

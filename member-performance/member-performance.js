@@ -478,13 +478,13 @@ function renderCards(rows) {
     if (!rows.length) { el.innerHTML = ''; return; }
     el.innerHTML = rows.map(r => {
         const m = r.member;
-        const photo = m.photo || './members_img/f4.png';
+        const photo = m.photo || '/members/default-avatar.svg';
         const empty = (r.papersTotal + r.patentTotal + r.awardTotal) === 0;
         const pubs = r.items.pubs.slice().sort((a, b) =>
             (b.isFirst - a.isFirst) || (CATS.findIndex(c => c.key === a._cat) - CATS.findIndex(c => c.key === b._cat)));
         return `<div class="mp-card ${empty ? 'is-empty' : ''}">
             <div class="mp-card-head">
-                <img class="mp-photo" src="${esc(photo)}" alt="${esc(m.name)}" loading="lazy" onerror="this.src='./members_img/f4.png'">
+                <img class="mp-photo" src="${esc(photo)}" alt="${esc(m.name)}" loading="lazy" onerror="this.onerror=null; this.src='/members/default-avatar.svg'">
                 <div class="mp-card-id">
                     <div class="mp-card-name">${esc(m.name || '(이름없음)')}
                         <span class="mp-tag mp-tag-${m.section}">${sectionShort(m.section)}</span>

@@ -138,7 +138,7 @@ function renderProfessorSection(p) {
         <h2 class="professor-title section-title">Professor</h2>
         <div class="professor-content">
             <div class="professor-card">
-                <img src="${p.photo || './members_img/tjlee.jpg'}" alt="Professor Photo" onerror="this.src='./members_img/tjlee.jpg'">
+                <img src="${p.photo || '/members/default-avatar.svg'}" alt="Professor Photo" onerror="this.onerror=null; this.src='/members/default-avatar.svg'">
                 <h3>${escHtml(p.name)}</h3>
                 <p><strong>${escHtml(p.title)}</strong></p>
                 <p><strong>${escHtml(p.department)}</strong></p>
@@ -336,9 +336,9 @@ function createStudentCard(section, key, member) {
         return div;
     }
 
-    const photoSrc = member.photo || './members_img/f4.png';
+    const photoSrc = member.photo || '/members/default-avatar.svg';
     div.innerHTML = `
-        <img src="${escHtml(photoSrc)}" class="student-photo" alt="${escHtml(member.name)}" loading="lazy" onerror="this.src='./members_img/f4.png'">
+        <img src="${escHtml(photoSrc)}" class="student-photo" alt="${escHtml(member.name)}" loading="lazy" onerror="this.onerror=null; this.src='/members/default-avatar.svg'">
         <div class="student-info">
             <div class="student-name">${escHtml(member.name)}</div>
             <div class="student-details">
