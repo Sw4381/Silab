@@ -14,7 +14,10 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <!-- 업무 도구 테마(가시성 우선): 이 줄을 지우면 예전 모습으로 돌아간다 -->
-    <link rel="stylesheet" href="/theme-work.css?v=6">
+    <link rel="stylesheet" href="/theme-work.css?v=7">
+    <link rel="stylesheet" href="/theme-work-dark/performance.css?v=1" id="themeDark" media="not all">
+    <!-- 밝게/어둡게 선택(상단 메뉴 해·달 버튼, common.js). 화면을 그리기 전에 적용 -->
+    <script>try{if(localStorage.getItem('silab-theme')==='dark'){document.getElementById('themeDark').media='all';document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
 </head>
 <body>
 
@@ -404,7 +407,7 @@
 
     <!-- JavaScript -->
     <script src="/config.js?v=30"></script>
-    <script src="/common.js?v=42"></script>
+    <script src="/common.js?v=43"></script>
     <script src="/performance/performance.js?v=31"></script>
 </body>
 </html>

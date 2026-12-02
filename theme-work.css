@@ -337,6 +337,10 @@ footer {
 .tb-btn.primary:hover { background: var(--w-accent-strong); }
 .tb-btn.active { background: var(--w-ink); border-color: var(--w-ink); color: #ffffff; }
 
+/* 색 채운 버튼 안 아이콘이 툴바 아이콘 규칙(.mp-toolbar i = 강조색)에 걸려 버튼색과 같아 안 보이던 문제 */
+.mp-toolbar .tb-btn.primary i,
+.mp-toolbar .tb-btn.active i { color: inherit; }
+
 #projectSelect,
 #paperYearSel { border-color: #c9d4e2; color: var(--w-ink); }
 

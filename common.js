@@ -171,30 +171,42 @@ function setupSessionTimeout() {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
-    // 밝게/어둡게 전환 버튼: 두 테마 링크(#themeLight·#themeDark)가 있는 공개 페이지에만 붙인다.
+    // 밝게/어둡게 전환 버튼: 어두운 테마 링크(#themeDark)가 있는 페이지에만 붙인다.
+    // - 공개 페이지: #themeLight(theme-console.css) ↔ #themeDark(theme-console-dark.css) 를 맞바꿈
+    // - 업무관리 페이지: theme-work.css 는 그대로 두고 #themeDark(theme-work-dark/*.css, 덮어쓰기)만 켜고 끔
     // 첫 적용은 각 페이지 <head> 의 짧은 스크립트가 그리기 전에 한다. 선택은 localStorage 'silab-theme'.
     (function setupThemeToggle() {
         var light = document.getElementById('themeLight');
         var dark = document.getElementById('themeDark');
         var slot = document.querySelector('.navbar .auth-section');
-        if (!light || !dark || !slot) return;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'theme-toggle';
+        if (!dark) return;
+        var btn = null;
         function paint() {
+            if (!btn) return;
             var isDark = dark.media === 'all';
             var label = isDark ? '밝은 화면으로 보기' : '어두운 화면으로 보기';
             btn.innerHTML = '<i class="fas ' + (isDark ? 'fa-sun' : 'fa-moon') + '" aria-hidden="true"></i>';
             btn.setAttribute('aria-label', label);
             btn.title = label;
         }
+        function apply(toDark) {
+            dark.media = toDark ? 'all' : 'not all';
+            if (light) light.media = toDark ? 'not all' : 'all';
+            document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
+            paint();
+        }
+        // 다른 탭이나 업무관리 안에 끼워 넣은 화면에서 바꾸면 여기도 따라 바뀐다
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'silab-theme') apply(e.newValue === 'dark');
+        });
+        if (!slot) return;
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-toggle';
         btn.addEventListener('click', function () {
             var toDark = dark.media !== 'all';
-            dark.media = toDark ? 'all' : 'not all';
-            light.media = toDark ? 'not all' : 'all';
-            document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
+            apply(toDark);
             try { localStorage.setItem('silab-theme', toDark ? 'dark' : 'light'); } catch (e) {}
-            paint();
         });
         paint();
         slot.insertBefore(btn, slot.firstChild);
