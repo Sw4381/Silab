@@ -22,10 +22,10 @@ function addrRetro(name, link) { return (!link && /주소록/.test(name || '')) 
 const LN_ROSTER_TEXT = 'Lab 인원 기본 정보';
 const LN_ROSTER_LINK = '/roster/roster.html';
 // 2026-12 교수님 지시: '논문/특허 관리' 메뉴에 논문파일 폴더와 과제별 ACK 정리본 서브탭 추가
-// Drive 폴더는 다른 사이트 안에 끼워 보여 줄 수 없어 새 창으로 연다.
+// 논문 메뉴의 시트·폴더 링크는 누르면 바로 새 창으로 연다 (2026-12 교수님 지시)
 const LN_PAPER_LINKS = [
     { text: '논문파일 관리', link: 'https://drive.google.com/drive/folders/1igYgolkZm4n_WVIX7RJaDW9Mcz8btRZO', openNew: true },
-    { text: '과제별 ACK 정리본', link: 'https://docs.google.com/spreadsheets/d/1DShqrHWQF95VLEgqPVJ0ZEWFjcSM7QibS6yTHLX3sCQ/edit?usp=sharing' }
+    { text: '과제별 ACK 정리본', link: 'https://docs.google.com/spreadsheets/d/1DShqrHWQF95VLEgqPVJ0ZEWFjcSM7QibS6yTHLX3sCQ/edit?usp=sharing', openNew: true }
 ];
 
 // 첫 사용 시 자동 생성되는 기본 메뉴 (이후 추가/이름변경/삭제/순서변경 자유)
@@ -37,7 +37,7 @@ const LN_DEFAULT_GROUPS = [
     { name: 'Lab 주간보고', color: '#0891b2', items: [] },
     { name: 'Lab 연구논의', color: '#7c3aed', ownerOnly: true, items: [] },
     { name: '논문/특허 관리', color: '#d97706', items: [
-        { text: '논문 제출처', link: 'https://docs.google.com/spreadsheets/d/1CERDZ18IWs0fec5M8vcrxFjKkGYHyFBSewjK4MKTU2M/edit?gid=155235501#gid=155235501' }
+        { text: '논문 제출처', link: 'https://docs.google.com/spreadsheets/d/1CERDZ18IWs0fec5M8vcrxFjKkGYHyFBSewjK4MKTU2M/edit?gid=155235501#gid=155235501', openNew: true }
     ].concat(LN_PAPER_LINKS) },
     { name: 'Projects', color: '#059669', num: '90', items: [] },
     { name: '실적평가', color: '#db2777', num: '91', ownerOnly: true, items: [
@@ -316,6 +316,16 @@ function ensurePaperLinks() {
     });
     return added;
 }
+// 최초 1회(2026-12 교수님 지시): '논문/특허 관리'의 바깥 링크 서브탭(Journal·Conference·ACK 정리본 등)을
+// 누르면 바로 새 창으로 열리게 바꾼다. 플래그(labnote/paperOpenNew2026_12)로 한 번만 — 이후 ⋯메뉴로 되돌리면 그대로 둔다.
+// 본문은 그대로이며, 항목 오른쪽 숫자를 누르면 본문을 볼 수 있다.
+function paperLinksOpenNew() {
+    const g = data.groups.find(x => x.id === 'gms38idix4') || data.groups.find(x => /논문/.test(x.name || ''));
+    if (!g) return false;
+    let changed = false;
+    g.items.forEach(it => { if (/^https?:\/\//i.test(it.link || '') && !it.openNew) { it.openNew = true; changed = true; } });
+    return changed;
+}
 // 최초 1회(2026-10 교수님 지시): 메뉴 재배치 — 플래그 labnote/menuReorg2026_10 로 한 번만 수행.
 //  · 'Lab 세미나'·'Lab 수시업무' 삭제(서브탭이 생겼으면 안전을 위해 삭제하지 않고 뒤로 보냄)
 //  · 주간보고→1, 연구논의→2, 논문/특허 관리→3 (운영 중심) · Projects→90, 실적평가→91, 기타관리→99 (참고관리용)
@@ -373,14 +383,15 @@ async function rescueNestedBodies(bodies) {
 async function loadData() {
     setSaveStat('', '불러오는 중...');
     // 경로별 개별 읽기 — 본문(bodies)은 id별로 저장되므로 groups(뼈대)와 나눠 읽고 병합
-    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap] = await Promise.all([
+    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap, oSnap] = await Promise.all([
         database.ref(LN_PATH + '/groups').once('value'),
         database.ref(LN_PATH + '/bodies').once('value'),
         database.ref(LN_PATH + '/calendar').once('value'),
         database.ref(LN_PATH + '/bodiesMigrated').once('value'),
         database.ref(LN_PATH + '/rosterItemAdded').once('value'),
         database.ref(LN_PATH + '/menuReorg2026_10').once('value'),
-        database.ref(LN_PATH + '/paperLinks2026_12').once('value')
+        database.ref(LN_PATH + '/paperLinks2026_12').once('value'),
+        database.ref(LN_PATH + '/paperOpenNew2026_12').once('value')
     ]);
     data = { groups: gSnap.val(), calendar: cSnap.val() };
     normalize();
@@ -411,6 +422,14 @@ async function loadData() {
         if (added) upd.groups = skeleton();
         try { await database.ref(LN_PATH).update(upd); }
         catch (e) { console.error('논문 링크 추가 실패', e); }
+    }
+    // 최초 1회: 논문/특허 관리의 바깥 링크는 누르면 바로 새 창으로
+    if (!oSnap.val()) {
+        const changed = paperLinksOpenNew();
+        const upd = { paperOpenNew2026_12: true };
+        if (changed) upd.groups = skeleton();
+        try { await database.ref(LN_PATH).update(upd); }
+        catch (e) { console.error('논문 링크 새 창 전환 실패', e); }
     }
     dirty = false;
     setSaveStat('linked', '동기화됨');
