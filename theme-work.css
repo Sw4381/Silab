@@ -196,6 +196,11 @@ footer {
 
 .ln-row .cnt { font-size: 11px; background: #e9eef5; color: var(--w-sub); }
 
+/* '실적 · 참고 관리' 묶음 머리 */
+.ln-fold-head { font-size: 15px; color: var(--w-sub); }
+.ln-fold-head:hover { background: #edf3fa; color: var(--w-ink); }
+.ln-fold-head > i { color: var(--w-accent); }
+
 /* 선택된 항목은 왼쪽 막대 + 진한 글자로 확실히 */
 .ln-row:hover,
 .ln-fixed-row:hover { background: #edf3fa; }

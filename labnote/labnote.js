@@ -21,6 +21,12 @@ function addrRetro(name, link) { return (!link && /주소록/.test(name || '')) 
 // Lab 인원 기본 정보 (로그인 전용 페이지 — 개인정보라 Firebase 에만 저장)
 const LN_ROSTER_TEXT = 'Lab 인원 기본 정보';
 const LN_ROSTER_LINK = '/roster/roster.html';
+// 2026-12 교수님 지시: '논문/특허 관리' 메뉴에 논문파일 폴더와 과제별 ACK 정리본 서브탭 추가
+// Drive 폴더는 다른 사이트 안에 끼워 보여 줄 수 없어 새 창으로 연다.
+const LN_PAPER_LINKS = [
+    { text: '논문파일 관리', link: 'https://drive.google.com/drive/folders/1igYgolkZm4n_WVIX7RJaDW9Mcz8btRZO', openNew: true },
+    { text: '과제별 ACK 정리본', link: 'https://docs.google.com/spreadsheets/d/1DShqrHWQF95VLEgqPVJ0ZEWFjcSM7QibS6yTHLX3sCQ/edit?usp=sharing' }
+];
 
 // 첫 사용 시 자동 생성되는 기본 메뉴 (이후 추가/이름변경/삭제/순서변경 자유)
 // link: 바깥/내부 페이지 주소 (기본은 클릭 시 오른쪽 본문에 iframe 임베드, openNew:true 면 새 창)
@@ -32,7 +38,7 @@ const LN_DEFAULT_GROUPS = [
     { name: 'Lab 연구논의', color: '#7c3aed', ownerOnly: true, items: [] },
     { name: '논문/특허 관리', color: '#d97706', items: [
         { text: '논문 제출처', link: 'https://docs.google.com/spreadsheets/d/1CERDZ18IWs0fec5M8vcrxFjKkGYHyFBSewjK4MKTU2M/edit?gid=155235501#gid=155235501' }
-    ] },
+    ].concat(LN_PAPER_LINKS) },
     { name: 'Projects', color: '#059669', num: '90', items: [] },
     { name: '실적평가', color: '#db2777', num: '91', ownerOnly: true, items: [
         { text: '개인별 실적 전반', link: '/member-performance/member-performance.html' }
@@ -60,6 +66,7 @@ let data = null;            // { groups:[], calendar:[] }
 let dirty = false;
 let saveTimer = null;
 let saving = false;
+let refOpen = (function () { try { return localStorage.getItem('ln-ref-open') === '1'; } catch (e) { return false; } })();   // '참고 관리' 묶음 펼침 여부
 let cur = null;             // {type:'group'|'item'|'sub'|'calendar', id?}
 let renameId = null;        // 인라인 이름변경 중인 노드 id
 const openN = {};           // 트리 펼침 상태 (화면 상태 — 저장 안 함)
@@ -295,6 +302,20 @@ function ensureRosterItem() {
     g.items.push({ id: newId('i'), text: LN_ROSTER_TEXT, body: '', link: LN_ROSTER_LINK, openNew: false, subs: [] });
     return true;
 }
+// 최초 1회(2026-12): '논문/특허 관리'에 논문파일 관리·과제별 ACK 정리본 서브탭 추가.
+// 플래그(labnote/paperLinks2026_12)로 한 번만 — 나중에 직접 지우면 다시 생기지 않는다. 같은 링크가 이미 있으면 건너뜀.
+function ensurePaperLinks() {
+    const g = data.groups.find(x => x.id === 'gms38idix4') || data.groups.find(x => /논문/.test(x.name || ''));
+    if (!g) return false;
+    const has = link => data.groups.some(x => x.items.some(it => it.link === link || it.subs.some(s => s.link === link)));
+    let added = false;
+    LN_PAPER_LINKS.forEach(p => {
+        if (has(p.link)) return;
+        g.items.push({ id: newId('i'), text: p.text, body: '', link: p.link, openNew: !!p.openNew, subs: [] });
+        added = true;
+    });
+    return added;
+}
 // 최초 1회(2026-10 교수님 지시): 메뉴 재배치 — 플래그 labnote/menuReorg2026_10 로 한 번만 수행.
 //  · 'Lab 세미나'·'Lab 수시업무' 삭제(서브탭이 생겼으면 안전을 위해 삭제하지 않고 뒤로 보냄)
 //  · 주간보고→1, 연구논의→2, 논문/특허 관리→3 (운영 중심) · Projects→90, 실적평가→91, 기타관리→99 (참고관리용)
@@ -352,13 +373,14 @@ async function rescueNestedBodies(bodies) {
 async function loadData() {
     setSaveStat('', '불러오는 중...');
     // 경로별 개별 읽기 — 본문(bodies)은 id별로 저장되므로 groups(뼈대)와 나눠 읽고 병합
-    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap] = await Promise.all([
+    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap] = await Promise.all([
         database.ref(LN_PATH + '/groups').once('value'),
         database.ref(LN_PATH + '/bodies').once('value'),
         database.ref(LN_PATH + '/calendar').once('value'),
         database.ref(LN_PATH + '/bodiesMigrated').once('value'),
         database.ref(LN_PATH + '/rosterItemAdded').once('value'),
-        database.ref(LN_PATH + '/menuReorg2026_10').once('value')
+        database.ref(LN_PATH + '/menuReorg2026_10').once('value'),
+        database.ref(LN_PATH + '/paperLinks2026_12').once('value')
     ]);
     data = { groups: gSnap.val(), calendar: cSnap.val() };
     normalize();
@@ -382,6 +404,14 @@ async function loadData() {
         try { await database.ref(LN_PATH).update(upd); }
         catch (e) { console.error('메뉴 재배치 실패', e); }
     }
+    // 최초 1회: 논문/특허 관리에 논문파일·ACK 링크 서브탭 추가 (뼈대만 기록)
+    if (!pSnap.val()) {
+        const added = ensurePaperLinks();
+        const upd = { paperLinks2026_12: true };
+        if (added) upd.groups = skeleton();
+        try { await database.ref(LN_PATH).update(upd); }
+        catch (e) { console.error('논문 링크 추가 실패', e); }
+    }
     dirty = false;
     setSaveStat('linked', '동기화됨');
     // 처음엔 메뉴(그룹)만 펼쳐 전체가 한눈에 들어오게
@@ -400,7 +430,7 @@ function render() {
         treeEl.innerHTML = '<div class="ln-menu-empty">＋ 메뉴 추가로 시작하세요.</div>';
         return;
     }
-    data.groups.forEach((g, gi) => {
+    const groupEl = (g, gi) => {
         const gLocked = !!g.ownerOnly && !isOwner();   // 이 메뉴가 지금 사용자에게 잠겼는가
         const gNum = g.num || String(gi + 1);           // 직접 지정한 번호(90/91/99 등) 우선, 없으면 순서 번호
         const gEl = document.createElement('div');
@@ -428,8 +458,47 @@ function render() {
             });
             iEl.appendChild(ci); cg.appendChild(iEl);
         });
-        gEl.appendChild(cg); treeEl.appendChild(gEl);
+        gEl.appendChild(cg);
+        return gEl;
+    };
+    // 2026-12 교수님 지시: 주간보고·공통업무·논문/특허 관리(운영 중심)만 늘 보이게 하고,
+    // 번호 90 이상인 참고관리용 메뉴는 '실적 · 참고 관리' 한 묶음 안에 접어 둔다 (실적평가를 맨 위, 그 아래 Projects·기타관리).
+    // 화면에서만 묶을 뿐 저장된 메뉴 구조·권한·본문은 그대로다.
+    const isRef = g => Number(g.num) >= 90;
+    const refGroups = [];
+    data.groups.forEach((g, gi) => {
+        if (isRef(g)) refGroups.push([g, gi]);
+        else treeEl.appendChild(groupEl(g, gi));
     });
+    refGroups.sort((x, y) => (/실적/.test(y[0].name) ? 1 : 0) - (/실적/.test(x[0].name) ? 1 : 0));
+    if (refGroups.length) {
+        // 지금 보고 있는 항목이 묶음 안에 있으면 자동으로 펼친다
+        const curGroup = cur && cur.type !== 'calendar' ? groupOfNode(cur.type, cur.id) : null;
+        const holdsCur = !!curGroup && isRef(curGroup);
+        const open = refOpen || holdsCur;
+        const fold = document.createElement('div');
+        fold.className = 'ln-fold' + (open ? ' open' : '');
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'ln-fold-head';
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        head.innerHTML = '<span class="caret">▶</span><i class="fas fa-folder' + (open ? '-open' : '') + '"></i>'
+            + '<span class="label">실적 · 참고 관리</span><span class="ln-fold-names"></span>';
+        head.querySelector('.ln-fold-names').textContent = open ? '' : refGroups.map(([g]) => g.name).join(' · ');
+        head.onclick = () => {
+            refOpen = !open;
+            try { localStorage.setItem('ln-ref-open', refOpen ? '1' : '0'); } catch (e) {}
+            // 접을 때 보고 있던 항목이 안에 있으면 첫 메뉴로 옮겨 접힌 상태가 유지되게
+            if (!refOpen && holdsCur) { const first = data.groups.find(g => !isRef(g)); if (first) { cur = { type: 'group', id: first.id }; showBody(); } }
+            render();
+        };
+        fold.appendChild(head);
+        const box = document.createElement('div');
+        box.className = 'ln-fold-body';
+        refGroups.forEach(([g, gi]) => box.appendChild(groupEl(g, gi)));
+        fold.appendChild(box);
+        treeEl.appendChild(fold);
+    }
     // 하단 고정 메뉴(캘린더) 활성 표시
     const calBtn = document.getElementById('calendarMenuBtn');
     if (calBtn) calBtn.classList.toggle('active', !!(cur && cur.type === 'calendar'));

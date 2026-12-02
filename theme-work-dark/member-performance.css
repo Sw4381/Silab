@@ -410,6 +410,9 @@ body { background-color: var(--w-bg); background-image: linear-gradient(rgba(18,
 .ln-i-head .ln-num { color: var(--w-sub); }
 .ln-s-head .ln-num { color: #808ca2; }
 .ln-row .cnt { background-color: #21324a; color: var(--w-sub); }
+.ln-fold-head { color: var(--w-sub); }
+.ln-fold-head:hover { background-color: #1e3046; color: var(--w-ink); }
+.ln-fold-head > i { color: var(--w-accent); }
 .ln-row:hover, .ln-fixed-row:hover { background-color: #1e3046; }
 .ln-row.active, .ln-fixed-row.active { background-color: var(--w-soft); box-shadow: inset 3px 0 0 var(--w-accent); }
 .ln-row.active .label, .ln-fixed-row.active { color: var(--w-accent-strong); }

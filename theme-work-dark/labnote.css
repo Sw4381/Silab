@@ -337,6 +337,10 @@ body { background-color: var(--bg-light); color: var(--text-dark); }
 .ln-s-head { color: #a4adba; }
 .ln-children-g { border-left-color: var(--ln-line); }
 .ln-children-i { border-left-color: var(--ln-line); }
+.ln-fold { border-top-color: var(--ln-line); }
+.ln-fold-head { color: var(--ln-sub); }
+.ln-fold-head:hover { background-color: #1c2142; color: var(--ln-ink); }
+.ln-fold-head:focus-visible { outline-color: var(--ln-accent); }
 .ln-rename { border-color: var(--ln-accent); }
 .ln-row.drop-before { box-shadow: inset 0 2px 0 var(--ln-accent); }
 .ln-row.drop-after { box-shadow: inset 0 -2px 0 var(--ln-accent); }
@@ -431,6 +435,9 @@ body { background-color: var(--w-bg); background-image: linear-gradient(rgba(18,
 .ln-i-head .ln-num { color: var(--w-sub); }
 .ln-s-head .ln-num { color: #808ca2; }
 .ln-row .cnt { background-color: #21324a; color: var(--w-sub); }
+.ln-fold-head { color: var(--w-sub); }
+.ln-fold-head:hover { background-color: #1e3046; color: var(--w-ink); }
+.ln-fold-head > i { color: var(--w-accent); }
 .ln-row:hover, .ln-fixed-row:hover { background-color: #1e3046; }
 .ln-row.active, .ln-fixed-row.active { background-color: var(--w-soft); box-shadow: inset 3px 0 0 var(--w-accent); }
 .ln-row.active .label, .ln-fixed-row.active { color: var(--w-accent-strong); }
