@@ -12,7 +12,12 @@ const LN_PAGE_MOVES = {
     'member-performance.html': '/member-performance/member-performance.html', 'members.html': '/members/members.html',
     'performance.html': '/performance/performance.html'
 };
-function resolveLink(url) { return (url && LN_PAGE_MOVES[url]) ? LN_PAGE_MOVES[url] : url; }
+// 우리 사이트 전체 주소(https://silab.ai.kr/...)는 경로만 남겨 내부 페이지로 다룬다 (같은 창 이동·본문 임베드)
+function resolveLink(url) {
+    if (url && LN_PAGE_MOVES[url]) return LN_PAGE_MOVES[url];
+    const m = /^https?:\/\/(?:www\.)?silab\.ai\.kr(\/[^\s]*)?$/i.exec(url || '');
+    return m ? (m[1] || '/') : url;
+}
 const LN_COLORS = ['#4f46e5', '#0891b2', '#7c3aed', '#dc2626', '#d97706', '#059669', '#db2777', '#65a30d'];
 // Lab 주소록 구글시트 — 기본 메뉴와, 링크가 비어 있는 기존 '주소록' 항목에 소급 적용
 const LN_ADDRBOOK_URL = 'https://docs.google.com/spreadsheets/d/1jTL5TSCeSygYeF_cfwTjHCUplHhkRg7zOlKIqnmV5bk/edit?usp=sharing';
@@ -41,7 +46,8 @@ const LN_DEFAULT_GROUPS = [
     ].concat(LN_PAPER_LINKS) },
     { name: 'Projects', color: '#059669', num: '90', items: [] },
     { name: '실적평가', color: '#db2777', num: '91', ownerOnly: true, items: [
-        { text: '개인별 실적 전반', link: '/member-performance/member-performance.html' }
+        { text: '개인별 실적 전반', link: '/member-performance/member-performance.html', openNew: true },
+        { text: '과제 실적 전반', link: '/performance/performance.html', openNew: true }
     ] },
     { name: '기타관리', color: '#65a30d', num: '99', items: [
         { text: 'Lab 운영정책' },
@@ -326,6 +332,15 @@ function paperLinksOpenNew() {
     g.items.forEach(it => { if (/^https?:\/\//i.test(it.link || '') && !it.openNew) { it.openNew = true; changed = true; } });
     return changed;
 }
+// 최초 1회(2026-12 교수님 지시): '실적평가'의 개인별 실적 전반·과제 실적 전반 등 링크 항목을
+// 누르면 그 실적 화면으로 바로 이동하게 바꾼다. 플래그(labnote/perfOpenPage2026_12)로 한 번만.
+function perfLinksOpenPage() {
+    const g = data.groups.find(x => x.id === 'gms38idix7') || data.groups.find(x => /실적평가/.test(x.name || ''));
+    if (!g) return false;
+    let changed = false;
+    g.items.forEach(it => { if (it.link && !it.openNew) { it.openNew = true; changed = true; } });
+    return changed;
+}
 // 최초 1회(2026-10 교수님 지시): 메뉴 재배치 — 플래그 labnote/menuReorg2026_10 로 한 번만 수행.
 //  · 'Lab 세미나'·'Lab 수시업무' 삭제(서브탭이 생겼으면 안전을 위해 삭제하지 않고 뒤로 보냄)
 //  · 주간보고→1, 연구논의→2, 논문/특허 관리→3 (운영 중심) · Projects→90, 실적평가→91, 기타관리→99 (참고관리용)
@@ -383,7 +398,7 @@ async function rescueNestedBodies(bodies) {
 async function loadData() {
     setSaveStat('', '불러오는 중...');
     // 경로별 개별 읽기 — 본문(bodies)은 id별로 저장되므로 groups(뼈대)와 나눠 읽고 병합
-    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap, oSnap] = await Promise.all([
+    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap, oSnap, fSnap] = await Promise.all([
         database.ref(LN_PATH + '/groups').once('value'),
         database.ref(LN_PATH + '/bodies').once('value'),
         database.ref(LN_PATH + '/calendar').once('value'),
@@ -391,7 +406,8 @@ async function loadData() {
         database.ref(LN_PATH + '/rosterItemAdded').once('value'),
         database.ref(LN_PATH + '/menuReorg2026_10').once('value'),
         database.ref(LN_PATH + '/paperLinks2026_12').once('value'),
-        database.ref(LN_PATH + '/paperOpenNew2026_12').once('value')
+        database.ref(LN_PATH + '/paperOpenNew2026_12').once('value'),
+        database.ref(LN_PATH + '/perfOpenPage2026_12').once('value')
     ]);
     data = { groups: gSnap.val(), calendar: cSnap.val() };
     normalize();
@@ -430,6 +446,14 @@ async function loadData() {
         if (changed) upd.groups = skeleton();
         try { await database.ref(LN_PATH).update(upd); }
         catch (e) { console.error('논문 링크 새 창 전환 실패', e); }
+    }
+    // 최초 1회: 실적평가 링크는 누르면 그 실적 화면으로 바로 이동
+    if (!fSnap.val()) {
+        const changed = perfLinksOpenPage();
+        const upd = { perfOpenPage2026_12: true };
+        if (changed) upd.groups = skeleton();
+        try { await database.ref(LN_PATH).update(upd); }
+        catch (e) { console.error('실적평가 링크 전환 실패', e); }
     }
     dirty = false;
     setSaveStat('linked', '동기화됨');
