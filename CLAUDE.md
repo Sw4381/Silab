@@ -33,7 +33,8 @@
 Silab/
 ├── index.html / index.css / index.js       # 홈 (root 필수 — Pages 진입점)
 ├── common.css / common.js / config.js       # 전 페이지 공유 (root, /common.css 로 참조)
-├── image.png                                # 연구실 로고 (root, /image.png)
+├── silab-logo.svg                           # 연구실 로고 벡터(상단 메뉴·푸터 <img>, 2026-12 image.png 외곽선을 추적해 만듦 — 글자는 벡터, 방패는 벡터 클립+그라데이션 이미지)
+├── image.png                                # 예전 로고 비트맵 (favicon 으로만 사용)
 ├── gachon-logo.png                          # 가천대학교 로고 (푸터 .footer-univ, 흰색 단색으로 표시·학교 홈페이지 링크)
 ├── CNAME                                    # GitHub Pages 도메인 설정 (root 필수)
 ├── members/    (members.html/.css/.js)      # 연구원 소개 (파트타임 카드는 사진·연구분야 생략)
