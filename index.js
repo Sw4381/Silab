@@ -77,16 +77,66 @@ function cldImg(url, transform) {
     return m[1] + transform + '/' + m[2];
 }
 
-// 사진 띠 첫 장면 영상 (2026-12): 활동 사진들 앞에 연구 취지(AI 위협 탐지)를 보여주는 짧은 영상을 한 번 틀고 사진으로 넘어간다.
+// 사진 띠 첫 장면 영상 (2026-12): 활동 사진들 앞에 연구 취지(AI 위협 탐지: 관제실 벽면 지도에 공격이 들어오고 AI 가 차단하는 장면)를 보여주는 짧은 영상을 한 번 틀고 사진으로 넘어간다.
 // 영상은 AI 로 만든 개념 영상(소리 없음)이라 설명줄에 그렇게 적는다. 빼려면 HERO_VIDEO 를 null 로.
 // ⚠ 영상이 0번 장면이라 사진 번호는 화면 번호에서 heroVideoOffset() 만큼 밀린다 (삭제 등 allSlidesData 를 쓸 때 주의)
-const HERO_VIDEO = { src: '/hero-video.mp4?v=1', poster: '/hero-video-poster.jpg?v=1', ms: 8000,
-                     caption: 'AI 위협 탐지 개념 영상 (AI 생성)' };
+const HERO_VIDEO = { src: '/hero-video.mp4?v=2', poster: '/hero-video-poster.jpg?v=2', ms: 8000,
+                     caption: 'AI 위협 탐지 개념 영상 (AI 생성)',
+                     // 영상 위 단계 자막: 영상만으론 무슨 장면인지 안 읽혀서 얹었다. t = 그 단계가 시작되는 초
+                     steps: [
+                         { t: 0,   label: '공격 유입',     desc: '세계 곳곳에서 공격이 들어옵니다' },
+                         { t: 1.8, label: 'AI 탐지·차단',  desc: 'AI가 공격 경로를 찾아 차단합니다' },
+                         { t: 5.0, label: '정상 복구',     desc: '위협이 사라지고 관제 화면이 안정됩니다' }
+                     ] };
 const SLIDE_MS = 4000;
 const HERO_PHOTO_CAPTION = '연구실 활동 사진';
 let heroVideoOn = !!HERO_VIDEO;   // 파일을 못 불러오면 꺼서 사진만 돌린다
 const heroVideoOffset = () => (heroVideoOn ? 1 : 0);
 const heroReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 영상 위 단계 자막 (.hero-steps): 사진 띠(.hero-media)에 한 번 만들어 두고, 영상 시간에 맞춰 현재 단계만 밝힌다
+function ensureHeroSteps() {
+    const media = document.querySelector('.hero-media');
+    if (!media || !HERO_VIDEO || !HERO_VIDEO.steps) return null;
+    let box = document.getElementById('heroSteps');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'heroSteps';
+    box.className = 'hero-steps';
+    box.hidden = true;
+    const row = document.createElement('ol');
+    HERO_VIDEO.steps.forEach((st, i) => {
+        const li = document.createElement('li');
+        const no = document.createElement('span');
+        no.className = 'hs-no';
+        no.textContent = String(i + 1).padStart(2, '0');
+        li.appendChild(no);
+        li.appendChild(document.createTextNode(st.label));
+        row.appendChild(li);
+    });
+    const desc = document.createElement('p');
+    desc.className = 'hs-desc';
+    box.appendChild(row);
+    box.appendChild(desc);
+    media.appendChild(box);
+    return box;
+}
+
+function updateHeroSteps(time) {
+    const box = document.getElementById('heroSteps');
+    if (!box) return;
+    const steps = HERO_VIDEO.steps;
+    const still = heroReducedMotion();          // 멈춘 화면이면 세 단계를 다 밝히고 설명줄은 비운다
+    let cur = 0;
+    steps.forEach((st, i) => { if (time >= st.t) cur = i; });
+    box.querySelectorAll('li').forEach((li, i) => {
+        li.classList.toggle('on', still || i === cur);
+        li.classList.toggle('done', !still && i < cur);
+    });
+    const desc = box.querySelector('.hs-desc');
+    const text = still ? '' : steps[cur].desc;
+    if (desc.textContent !== text) desc.textContent = text;
+}
 
 // 다음 장면으로 넘기는 예약. 영상 장면은 영상 길이만큼, 사진은 4초 머문다
 function startSlideTimer() {
@@ -156,6 +206,10 @@ function renderSlider() {
         v.addEventListener('error', () => { heroVideoOn = false; renderSlider(); }, { once: true });
         v.src         = HERO_VIDEO.src;
         wrapper.appendChild(v);
+        if (ensureHeroSteps()) {
+            v.addEventListener('timeupdate', () => updateHeroSteps(v.currentTime));
+            updateHeroSteps(0);
+        }
         if (!heroReducedMotion()) v.play().catch(() => {});   // 움직임 줄이기 설정이면 첫 화면(poster)만
         addDot(0);
     }
@@ -204,7 +258,10 @@ function updateHeroCounter() {
     const pad = n => String(n).padStart(2, '0');
     el.textContent = total ? `${pad(currentSlideIndex + 1)} / ${pad(total)}` : '';
     const cap = document.getElementById('heroCaptionText');
-    if (cap) cap.textContent = (heroVideoOffset() && currentSlideIndex === 0) ? HERO_VIDEO.caption : HERO_PHOTO_CAPTION;
+    const onVideo = !!(heroVideoOffset() && currentSlideIndex === 0);
+    if (cap) cap.textContent = onVideo ? HERO_VIDEO.caption : HERO_PHOTO_CAPTION;
+    const steps = document.getElementById('heroSteps');
+    if (steps) steps.hidden = !onVideo;
 }
 
 function nextSlide() {
