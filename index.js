@@ -77,35 +77,26 @@ function cldImg(url, transform) {
     return m[1] + transform + '/' + m[2];
 }
 
-// 사진 띠 첫 장면 영상 (2026-12): 활동 사진들 앞에 연구 취지(AI 위협 탐지: 관제실 벽면 지도에 공격이 들어오고 AI 가 차단하는 장면)를 보여주는 짧은 영상을 한 번 틀고 사진으로 넘어간다.
-// 영상은 AI 로 만든 개념 영상(소리 없음)이라 설명줄에 그렇게 적는다. 빼려면 HERO_VIDEO 를 null 로.
-// ⚠ 영상이 0번 장면이라 사진 번호는 화면 번호에서 heroVideoOffset() 만큼 밀린다 (삭제 등 allSlidesData 를 쓸 때 주의)
-const HERO_VIDEO = { src: '/hero-video.mp4?v=2', poster: '/hero-video-poster.jpg?v=2', ms: 8000,
-                     caption: 'AI 위협 탐지 개념 영상 (AI 생성)',
-                     // 영상 위 단계 자막: 영상만으론 무슨 장면인지 안 읽혀서 얹었다. t = 그 단계가 시작되는 초
-                     steps: [
-                         { t: 0,   label: '공격 유입',     desc: '세계 곳곳에서 공격이 들어옵니다' },
-                         { t: 1.8, label: 'AI 탐지·차단',  desc: 'AI가 공격 경로를 찾아 차단합니다' },
-                         { t: 5.0, label: '정상 복구',     desc: '위협이 사라지고 관제 화면이 안정됩니다' }
-                     ] };
-const SLIDE_MS = 4000;
-const HERO_PHOTO_CAPTION = '연구실 활동 사진';
-let heroVideoOn = !!HERO_VIDEO;   // 파일을 못 불러오면 꺼서 사진만 돌린다
-const heroVideoOffset = () => (heroVideoOn ? 1 : 0);
-const heroReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ==================== 홈 영상 (2026-12) ====================
+// 히어로와 활동 사진 띠 사이에 따로 놓인 영상(#heroVideo, index.html). 사진 슬라이더와는 무관하게 혼자 반복 재생한다.
+// 연구 취지를 보여주는 AI 생성 개념 영상(소리 없음): 관제실 벽면 지도에 공격이 들어오고 AI 가 차단하는 장면.
+// 영상 위 단계 자막(.hero-steps)은 영상 시간에 맞춰 현재 단계만 밝힌다. t = 그 단계가 시작되는 초 — 영상을 바꾸면 다시 맞출 것
+const HERO_VIDEO_STEPS = [
+    { t: 0,   label: '공격 유입',     desc: '세계 곳곳에서 공격이 들어옵니다' },
+    { t: 1.8, label: 'AI 탐지·차단',  desc: 'AI가 공격 경로를 찾아 차단합니다' },
+    { t: 5.0, label: '정상 복구',     desc: '위협이 사라지고 관제 화면이 안정됩니다' }
+];
 
-// 영상 위 단계 자막 (.hero-steps): 사진 띠(.hero-media)에 한 번 만들어 두고, 영상 시간에 맞춰 현재 단계만 밝힌다
-function ensureHeroSteps() {
-    const media = document.querySelector('.hero-media');
-    if (!media || !HERO_VIDEO || !HERO_VIDEO.steps) return null;
-    let box = document.getElementById('heroSteps');
-    if (box) return box;
-    box = document.createElement('div');
-    box.id = 'heroSteps';
-    box.className = 'hero-steps';
-    box.hidden = true;
+function initHeroVideo() {
+    const box = document.getElementById('heroVideo');
+    const v = box && box.querySelector('video');
+    if (!v) return;
+    const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const steps = document.createElement('div');
+    steps.className = 'hero-steps';
     const row = document.createElement('ol');
-    HERO_VIDEO.steps.forEach((st, i) => {
+    HERO_VIDEO_STEPS.forEach((st, i) => {
         const li = document.createElement('li');
         const no = document.createElement('span');
         no.className = 'hs-no';
@@ -116,36 +107,35 @@ function ensureHeroSteps() {
     });
     const desc = document.createElement('p');
     desc.className = 'hs-desc';
-    box.appendChild(row);
-    box.appendChild(desc);
-    media.appendChild(box);
-    return box;
-}
+    steps.appendChild(row);
+    steps.appendChild(desc);
+    box.appendChild(steps);
 
-function updateHeroSteps(time) {
-    const box = document.getElementById('heroSteps');
-    if (!box) return;
-    const steps = HERO_VIDEO.steps;
-    const still = heroReducedMotion();          // 멈춘 화면이면 세 단계를 다 밝히고 설명줄은 비운다
-    let cur = 0;
-    steps.forEach((st, i) => { if (time >= st.t) cur = i; });
-    box.querySelectorAll('li').forEach((li, i) => {
-        li.classList.toggle('on', still || i === cur);
-        li.classList.toggle('done', !still && i < cur);
-    });
-    const desc = box.querySelector('.hs-desc');
-    const text = still ? '' : steps[cur].desc;
-    if (desc.textContent !== text) desc.textContent = text;
-}
+    const update = () => {
+        let cur = 0;
+        HERO_VIDEO_STEPS.forEach((st, i) => { if (v.currentTime >= st.t) cur = i; });
+        row.querySelectorAll('li').forEach((li, i) => {
+            li.classList.toggle('on', still || i === cur);      // 멈춘 화면이면 세 단계를 다 밝힌다
+            li.classList.toggle('done', !still && i < cur);
+        });
+        const text = still ? '' : HERO_VIDEO_STEPS[cur].desc;
+        if (desc.textContent !== text) desc.textContent = text;
+    };
+    v.addEventListener('timeupdate', update);
+    update();
 
-// 다음 장면으로 넘기는 예약. 영상 장면은 영상 길이만큼, 사진은 4초 머문다
-function startSlideTimer() {
-    clearTimeout(slideInterval);
-    const slides = document.querySelectorAll('#slider-wrapper .slide');
-    if (slides.length < 2) return;
-    const cur = slides[currentSlideIndex];
-    const isVideo = cur && cur.tagName === 'VIDEO' && !heroReducedMotion();
-    slideInterval = setTimeout(() => { nextSlide(); startSlideTimer(); }, isVideo ? HERO_VIDEO.ms : SLIDE_MS);
+    // 영상을 못 불러오면 칸째로 감춘다
+    v.addEventListener('error', () => { box.hidden = true; }, { once: true });
+
+    // '움직임 줄이기' 설정이면 첫 화면(poster)만. 그 외엔 화면에 보일 때만 재생한다
+    if (still) return;
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+            entries.forEach(en => { if (en.isIntersecting) v.play().catch(() => {}); else v.pause(); });
+        }, { threshold: 0.15 }).observe(box);
+    } else {
+        v.play().catch(() => {});
+    }
 }
 
 function loadAndRenderSlides() {
@@ -173,46 +163,11 @@ function renderSlider() {
     wrapper.innerHTML = '';
     dotsEl.innerHTML  = '';
 
-    if (allSlidesData.length === 0 && !heroVideoOn) {
+    if (allSlidesData.length === 0) {
         wrapper.style.background = 'linear-gradient(135deg, #162d55, #24488c)';
-        updateHeroCounter();
         return;
     }
     wrapper.style.background = '';
-
-    const addDot = i => {
-        const dot = document.createElement('span');
-        dot.className     = 'dot' + (i === 0 ? ' active' : '');
-        dot.dataset.index = i;
-        dot.addEventListener('click', () => {
-            goToSlide(i);
-            startSlideTimer();
-        });
-        dotsEl.appendChild(dot);
-    };
-
-    const off = heroVideoOffset();
-    if (off) {
-        const v = document.createElement('video');
-        v.className   = 'slide active';
-        v.muted       = true;            // 소리 없는 영상 + 자동 재생 조건
-        v.loop        = true;            // 사진이 없을 땐 혼자 반복
-        v.playsInline = true;
-        v.setAttribute('playsinline', '');
-        v.setAttribute('muted', '');
-        v.preload     = 'auto';
-        v.poster      = HERO_VIDEO.poster;
-        v.setAttribute('aria-label', HERO_VIDEO.caption);
-        v.addEventListener('error', () => { heroVideoOn = false; renderSlider(); }, { once: true });
-        v.src         = HERO_VIDEO.src;
-        wrapper.appendChild(v);
-        if (ensureHeroSteps()) {
-            v.addEventListener('timeupdate', () => updateHeroSteps(v.currentTime));
-            updateHeroSteps(0);
-        }
-        if (!heroReducedMotion()) v.play().catch(() => {});   // 움직임 줄이기 설정이면 첫 화면(poster)만
-        addDot(0);
-    }
 
     allSlidesData.forEach((slide, i) => {
         const img = document.createElement('img');
@@ -223,14 +178,26 @@ function renderSlider() {
         }
         img.decoding  = 'async';
         img.alt       = slide.alt || '';
-        img.className = 'slide' + (i + off === 0 ? ' active' : '');
+        img.className = 'slide' + (i === 0 ? ' active' : '');
         wrapper.appendChild(img);
-        addDot(i + off);
+
+        const dot = document.createElement('span');
+        dot.className     = 'dot' + (i === 0 ? ' active' : '');
+        dot.dataset.index = i;
+        dot.addEventListener('click', () => {
+            clearInterval(slideInterval);
+            goToSlide(i);
+            slideInterval = setInterval(nextSlide, 4000);
+        });
+        dotsEl.appendChild(dot);
     });
 
     currentSlideIndex = 0;
     updateHeroCounter();
-    startSlideTimer();
+    clearInterval(slideInterval);
+    if (allSlidesData.length > 1) {
+        slideInterval = setInterval(nextSlide, 4000);
+    }
     updateSliderDeleteOverlay();
 }
 
@@ -238,15 +205,6 @@ function goToSlide(index) {
     document.querySelectorAll('#slider-wrapper .slide').forEach((s, i) => s.classList.toggle('active', i === index));
     document.querySelectorAll('#slider-dots .dot').forEach((d, i)     => d.classList.toggle('active', i === index));
     currentSlideIndex = index;
-    // 영상 장면: 들어올 때 처음부터 다시 틀고, 나가면 멈춘다
-    const v = document.querySelector('#slider-wrapper video.slide');
-    if (v) {
-        if (v.classList.contains('active')) {
-            if (!heroReducedMotion()) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
-        } else {
-            v.pause();
-        }
-    }
     updateHeroCounter();
 }
 
@@ -257,11 +215,6 @@ function updateHeroCounter() {
     const total = document.querySelectorAll('#slider-wrapper .slide').length;
     const pad = n => String(n).padStart(2, '0');
     el.textContent = total ? `${pad(currentSlideIndex + 1)} / ${pad(total)}` : '';
-    const cap = document.getElementById('heroCaptionText');
-    const onVideo = !!(heroVideoOffset() && currentSlideIndex === 0);
-    if (cap) cap.textContent = onVideo ? HERO_VIDEO.caption : HERO_PHOTO_CAPTION;
-    const steps = document.getElementById('heroSteps');
-    if (steps) steps.hidden = !onVideo;
 }
 
 function nextSlide() {
@@ -288,18 +241,17 @@ function updateSliderDeleteOverlay() {
 }
 
 window.deleteCurrentSlide = function () {
-    const photoIndex = currentSlideIndex - heroVideoOffset();   // 영상 장면만큼 밀린 번호를 되돌린다
-    if (photoIndex < 0) { alert('영상 장면은 여기서 삭제할 수 없습니다. (index.js 의 HERO_VIDEO)'); return; }
-    if (!allSlidesData[photoIndex]) return;
+    if (!allSlidesData[currentSlideIndex]) return;
     if (!database) { alert('데이터베이스가 준비되지 않았습니다. 잠시 후 다시 시도해주세요.'); return; }
     if (!currentUser) { alert('로그인이 필요합니다.'); return; }
-    const key = allSlidesData[photoIndex].key;
+    const key = allSlidesData[currentSlideIndex].key;
     if (!key) { alert('삭제할 슬라이드를 찾을 수 없습니다.'); return; }
     if (isMutatingSlide) { alert('이전 작업을 처리 중입니다. 잠시만 기다려주세요.'); return; }
     if (!confirm('현재 슬라이드를 삭제하시겠습니까?')) return;
     isMutatingSlide = true;
     database.ref('home/slides/' + key).remove().then(() => {
-        allSlidesData.splice(photoIndex, 1);
+        allSlidesData.splice(currentSlideIndex, 1);
+        currentSlideIndex = Math.max(0, currentSlideIndex - 1);
         renderSlider();
     }).catch(err => alert('삭제 실패: ' + err.message))
       .finally(() => { isMutatingSlide = false; });
@@ -1045,6 +997,7 @@ function deleteInquiry(key) {
 
 // ==================== DOMContentLoaded ====================
 document.addEventListener('DOMContentLoaded', () => {
+    initHeroVideo();
     loadAndRenderSlides();
     loadAndRenderResearchCards();
     loadDynamicContent();
@@ -1153,11 +1106,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'ArrowLeft') {
             clearInterval(slideInterval);
             goToSlide((currentSlideIndex - 1 + count) % count);
-            startSlideTimer();
+            slideInterval = setInterval(nextSlide, 4000);
         } else if (e.key === 'ArrowRight') {
             clearInterval(slideInterval);
             goToSlide((currentSlideIndex + 1) % count);
-            startSlideTimer();
+            slideInterval = setInterval(nextSlide, 4000);
         }
     });
 
@@ -1166,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (heroSlider) {
         heroSlider.addEventListener('mouseenter', () => clearInterval(slideInterval));
         heroSlider.addEventListener('mouseleave', () => {
-            startSlideTimer();
+            if (allSlidesData.length > 1) slideInterval = setInterval(nextSlide, 4000);
         });
     }
 });

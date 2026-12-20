@@ -168,12 +168,26 @@
     opacity: 1;
 }
 
-/* 첫 장면 영상(index.js HERO_VIDEO): 사진과 달리 얼굴 위치를 맞출 필요가 없어 가운데 기준 */
-.hero-slider video.slide {
-    object-position: center;
+/* 홈 영상 (#heroVideo): 히어로와 활동 사진 띠 사이에 따로 놓인다. 영상 비율(21:9) 그대로 보여준다 */
+.hero-video {
+    position: relative;
+    grid-column: 1 / -1;
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    background: #0a1426;
+    border: 1px solid var(--c-line, transparent);
 }
 
-/* 영상 위 단계 자막 (index.js HERO_VIDEO.steps): 01 위협 확산 → 02 AI 탐지·격리 → 03 정상 복구.
+.hero-video[hidden] { display: none; }
+
+.hero-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 영상 위 단계 자막 (index.js HERO_VIDEO_STEPS): 01 위협 확산 → 02 AI 탐지·격리 → 03 정상 복구.
    영상이 어두운 남색이라 밝은/어두운 테마 모두 같은 색을 쓴다 */
 .hero-steps {
     position: absolute;
@@ -197,8 +211,6 @@
     background: linear-gradient(to bottom, rgba(4, 10, 22, 0.72), rgba(4, 10, 22, 0));
     z-index: -1;
 }
-
-.hero-steps[hidden] { display: none; }
 
 .hero-steps ol {
     display: flex;
@@ -249,7 +261,8 @@
     .hero-steps ol { font-size: 0.8rem; }
     .hero-steps li + li { padding-left: 12px; }
     .hero-steps .hs-no { font-size: 0.7rem; }
-    .hero-steps .hs-desc { font-size: 0.78rem; margin-top: 7px; }
+    .hero-steps .hs-desc { display: none; }   /* 좁은 화면은 영상이 낮아 설명줄은 뺀다 */
+    .hero-steps::before { height: 70px; }
 }
 
 /* 슬라이드 표시: 점 대신 짧은 막대 */
