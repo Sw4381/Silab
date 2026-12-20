@@ -204,7 +204,7 @@ html, body { overflow-x: clip; }   /* 100vw 영상이 세로 스크롤바 폭만
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(6, 13, 28, 0.88) 0%, rgba(6, 13, 28, 0.66) 55%, rgba(6, 13, 28, 0.5) 100%);
+    background: linear-gradient(90deg, rgba(6, 13, 28, 0.7) 0%, rgba(6, 13, 28, 0.44) 55%, rgba(6, 13, 28, 0.26) 100%);
 }
 
 .hero-section.on-video .hero-panel,
@@ -212,6 +212,9 @@ html, body { overflow-x: clip; }   /* 100vw 영상이 세로 스크롤바 폭만
 
 .hero-section.on-video .hero-media { margin-top: var(--hv-bottom); }
 
+/* 막이 옅어 밝은 장면에서도 읽히게 글자 뒤에 옅은 그림자를 둔다 */
+.hero-section.on-video .hero-panel { text-shadow: 0 1px 10px rgba(4, 10, 22, 0.75); }
+.hero-section.on-video .hero-panel a { text-shadow: none; }
 .hero-section.on-video .hero-affil { color: #8cc8ff; }
 .hero-section.on-video .hero-title { color: #ffffff; }
 .hero-section.on-video .hero-init { color: #6cc4ff; }
