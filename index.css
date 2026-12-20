@@ -168,6 +168,11 @@
     opacity: 1;
 }
 
+/* 첫 장면 영상(index.js HERO_VIDEO): 사진과 달리 얼굴 위치를 맞출 필요가 없어 가운데 기준 */
+.hero-slider video.slide {
+    object-position: center;
+}
+
 /* 슬라이드 표시: 점 대신 짧은 막대 */
 .hero-dots {
     position: absolute;

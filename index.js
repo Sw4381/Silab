@@ -77,6 +77,27 @@ function cldImg(url, transform) {
     return m[1] + transform + '/' + m[2];
 }
 
+// 사진 띠 첫 장면 영상 (2026-12): 활동 사진들 앞에 연구 취지(AI 위협 탐지)를 보여주는 짧은 영상을 한 번 틀고 사진으로 넘어간다.
+// 영상은 AI 로 만든 개념 영상(소리 없음)이라 설명줄에 그렇게 적는다. 빼려면 HERO_VIDEO 를 null 로.
+// ⚠ 영상이 0번 장면이라 사진 번호는 화면 번호에서 heroVideoOffset() 만큼 밀린다 (삭제 등 allSlidesData 를 쓸 때 주의)
+const HERO_VIDEO = { src: '/hero-video.mp4?v=1', poster: '/hero-video-poster.jpg?v=1', ms: 8000,
+                     caption: 'AI 위협 탐지 개념 영상 (AI 생성)' };
+const SLIDE_MS = 4000;
+const HERO_PHOTO_CAPTION = '연구실 활동 사진';
+let heroVideoOn = !!HERO_VIDEO;   // 파일을 못 불러오면 꺼서 사진만 돌린다
+const heroVideoOffset = () => (heroVideoOn ? 1 : 0);
+const heroReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 다음 장면으로 넘기는 예약. 영상 장면은 영상 길이만큼, 사진은 4초 머문다
+function startSlideTimer() {
+    clearTimeout(slideInterval);
+    const slides = document.querySelectorAll('#slider-wrapper .slide');
+    if (slides.length < 2) return;
+    const cur = slides[currentSlideIndex];
+    const isVideo = cur && cur.tagName === 'VIDEO' && !heroReducedMotion();
+    slideInterval = setTimeout(() => { nextSlide(); startSlideTimer(); }, isVideo ? HERO_VIDEO.ms : SLIDE_MS);
+}
+
 function loadAndRenderSlides() {
     const wrapper = document.getElementById('slider-wrapper');
     if (wrapper) wrapper.style.background = 'linear-gradient(135deg, #162d55, #24488c)';
@@ -102,11 +123,42 @@ function renderSlider() {
     wrapper.innerHTML = '';
     dotsEl.innerHTML  = '';
 
-    if (allSlidesData.length === 0) {
+    if (allSlidesData.length === 0 && !heroVideoOn) {
         wrapper.style.background = 'linear-gradient(135deg, #162d55, #24488c)';
+        updateHeroCounter();
         return;
     }
     wrapper.style.background = '';
+
+    const addDot = i => {
+        const dot = document.createElement('span');
+        dot.className     = 'dot' + (i === 0 ? ' active' : '');
+        dot.dataset.index = i;
+        dot.addEventListener('click', () => {
+            goToSlide(i);
+            startSlideTimer();
+        });
+        dotsEl.appendChild(dot);
+    };
+
+    const off = heroVideoOffset();
+    if (off) {
+        const v = document.createElement('video');
+        v.className   = 'slide active';
+        v.muted       = true;            // 소리 없는 영상 + 자동 재생 조건
+        v.loop        = true;            // 사진이 없을 땐 혼자 반복
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        v.setAttribute('muted', '');
+        v.preload     = 'auto';
+        v.poster      = HERO_VIDEO.poster;
+        v.setAttribute('aria-label', HERO_VIDEO.caption);
+        v.addEventListener('error', () => { heroVideoOn = false; renderSlider(); }, { once: true });
+        v.src         = HERO_VIDEO.src;
+        wrapper.appendChild(v);
+        if (!heroReducedMotion()) v.play().catch(() => {});   // 움직임 줄이기 설정이면 첫 화면(poster)만
+        addDot(0);
+    }
 
     allSlidesData.forEach((slide, i) => {
         const img = document.createElement('img');
@@ -117,26 +169,14 @@ function renderSlider() {
         }
         img.decoding  = 'async';
         img.alt       = slide.alt || '';
-        img.className = 'slide' + (i === 0 ? ' active' : '');
+        img.className = 'slide' + (i + off === 0 ? ' active' : '');
         wrapper.appendChild(img);
-
-        const dot = document.createElement('span');
-        dot.className     = 'dot' + (i === 0 ? ' active' : '');
-        dot.dataset.index = i;
-        dot.addEventListener('click', () => {
-            clearInterval(slideInterval);
-            goToSlide(i);
-            slideInterval = setInterval(nextSlide, 4000);
-        });
-        dotsEl.appendChild(dot);
+        addDot(i + off);
     });
 
     currentSlideIndex = 0;
     updateHeroCounter();
-    clearInterval(slideInterval);
-    if (allSlidesData.length > 1) {
-        slideInterval = setInterval(nextSlide, 4000);
-    }
+    startSlideTimer();
     updateSliderDeleteOverlay();
 }
 
@@ -144,6 +184,15 @@ function goToSlide(index) {
     document.querySelectorAll('#slider-wrapper .slide').forEach((s, i) => s.classList.toggle('active', i === index));
     document.querySelectorAll('#slider-dots .dot').forEach((d, i)     => d.classList.toggle('active', i === index));
     currentSlideIndex = index;
+    // 영상 장면: 들어올 때 처음부터 다시 틀고, 나가면 멈춘다
+    const v = document.querySelector('#slider-wrapper video.slide');
+    if (v) {
+        if (v.classList.contains('active')) {
+            if (!heroReducedMotion()) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+        } else {
+            v.pause();
+        }
+    }
     updateHeroCounter();
 }
 
@@ -154,6 +203,8 @@ function updateHeroCounter() {
     const total = document.querySelectorAll('#slider-wrapper .slide').length;
     const pad = n => String(n).padStart(2, '0');
     el.textContent = total ? `${pad(currentSlideIndex + 1)} / ${pad(total)}` : '';
+    const cap = document.getElementById('heroCaptionText');
+    if (cap) cap.textContent = (heroVideoOffset() && currentSlideIndex === 0) ? HERO_VIDEO.caption : HERO_PHOTO_CAPTION;
 }
 
 function nextSlide() {
@@ -180,17 +231,18 @@ function updateSliderDeleteOverlay() {
 }
 
 window.deleteCurrentSlide = function () {
-    if (!allSlidesData[currentSlideIndex]) return;
+    const photoIndex = currentSlideIndex - heroVideoOffset();   // 영상 장면만큼 밀린 번호를 되돌린다
+    if (photoIndex < 0) { alert('영상 장면은 여기서 삭제할 수 없습니다. (index.js 의 HERO_VIDEO)'); return; }
+    if (!allSlidesData[photoIndex]) return;
     if (!database) { alert('데이터베이스가 준비되지 않았습니다. 잠시 후 다시 시도해주세요.'); return; }
     if (!currentUser) { alert('로그인이 필요합니다.'); return; }
-    const key = allSlidesData[currentSlideIndex].key;
+    const key = allSlidesData[photoIndex].key;
     if (!key) { alert('삭제할 슬라이드를 찾을 수 없습니다.'); return; }
     if (isMutatingSlide) { alert('이전 작업을 처리 중입니다. 잠시만 기다려주세요.'); return; }
     if (!confirm('현재 슬라이드를 삭제하시겠습니까?')) return;
     isMutatingSlide = true;
     database.ref('home/slides/' + key).remove().then(() => {
-        allSlidesData.splice(currentSlideIndex, 1);
-        currentSlideIndex = Math.max(0, currentSlideIndex - 1);
+        allSlidesData.splice(photoIndex, 1);
         renderSlider();
     }).catch(err => alert('삭제 실패: ' + err.message))
       .finally(() => { isMutatingSlide = false; });
@@ -1044,11 +1096,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'ArrowLeft') {
             clearInterval(slideInterval);
             goToSlide((currentSlideIndex - 1 + count) % count);
-            slideInterval = setInterval(nextSlide, 4000);
+            startSlideTimer();
         } else if (e.key === 'ArrowRight') {
             clearInterval(slideInterval);
             goToSlide((currentSlideIndex + 1) % count);
-            slideInterval = setInterval(nextSlide, 4000);
+            startSlideTimer();
         }
     });
 
@@ -1057,7 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (heroSlider) {
         heroSlider.addEventListener('mouseenter', () => clearInterval(slideInterval));
         heroSlider.addEventListener('mouseleave', () => {
-            if (allSlidesData.length > 1) slideInterval = setInterval(nextSlide, 4000);
+            startSlideTimer();
         });
     }
 });
