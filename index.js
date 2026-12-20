@@ -80,49 +80,11 @@ function cldImg(url, transform) {
 // ==================== 홈 영상 (2026-12) ====================
 // 히어로와 활동 사진 띠 사이에 따로 놓인 영상(#heroVideo, index.html). 사진 슬라이더와는 무관하게 혼자 반복 재생한다.
 // 연구 취지를 보여주는 AI 생성 개념 영상(소리 없음): 관제실 벽면 지도에 공격이 들어오고 AI 가 차단하는 장면.
-// 영상 위 단계 자막(.hero-steps)은 영상 시간에 맞춰 현재 단계만 밝힌다. t = 그 단계가 시작되는 초 — 영상을 바꾸면 다시 맞출 것
-const HERO_VIDEO_STEPS = [
-    { t: 0,   label: '공격 유입',     desc: '세계 곳곳에서 공격이 들어옵니다' },
-    { t: 1.8, label: 'AI 탐지·차단',  desc: 'AI가 공격 경로를 찾아 차단합니다' },
-    { t: 5.0, label: '정상 복구',     desc: '위협이 사라지고 관제 화면이 안정됩니다' }
-];
-
 function initHeroVideo() {
     const box = document.getElementById('heroVideo');
     const v = box && box.querySelector('video');
     if (!v) return;
     const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-    const steps = document.createElement('div');
-    steps.className = 'hero-steps';
-    const row = document.createElement('ol');
-    HERO_VIDEO_STEPS.forEach((st, i) => {
-        const li = document.createElement('li');
-        const no = document.createElement('span');
-        no.className = 'hs-no';
-        no.textContent = String(i + 1).padStart(2, '0');
-        li.appendChild(no);
-        li.appendChild(document.createTextNode(st.label));
-        row.appendChild(li);
-    });
-    const desc = document.createElement('p');
-    desc.className = 'hs-desc';
-    steps.appendChild(row);
-    steps.appendChild(desc);
-    box.appendChild(steps);
-
-    const update = () => {
-        let cur = 0;
-        HERO_VIDEO_STEPS.forEach((st, i) => { if (v.currentTime >= st.t) cur = i; });
-        row.querySelectorAll('li').forEach((li, i) => {
-            li.classList.toggle('on', still || i === cur);      // 멈춘 화면이면 세 단계를 다 밝힌다
-            li.classList.toggle('done', !still && i < cur);
-        });
-        const text = still ? '' : HERO_VIDEO_STEPS[cur].desc;
-        if (desc.textContent !== text) desc.textContent = text;
-    };
-    v.addEventListener('timeupdate', update);
-    update();
 
     // 영상을 못 불러오면 칸째로 감춘다
     v.addEventListener('error', () => { box.hidden = true; }, { once: true });
