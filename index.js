@@ -78,7 +78,7 @@ function cldImg(url, transform) {
 }
 
 // ==================== 홈 영상 (2026-12) ====================
-// 히어로와 활동 사진 띠 사이에 따로 놓인 영상(#heroVideo, index.html). 사진 슬라이더와는 무관하게 혼자 반복 재생한다.
+// 히어로 윗줄(제목·현황 콘솔) 뒤에 배경으로 깔리는 영상(#heroVideo, index.html). 사진 슬라이더와는 무관하게 혼자 반복 재생한다.
 // 연구 취지를 보여주는 AI 생성 개념 영상(소리 없음): 관제실 벽면 지도에 공격이 들어오고 AI 가 차단하는 장면.
 function initHeroVideo() {
     const box = document.getElementById('heroVideo');
@@ -86,8 +86,8 @@ function initHeroVideo() {
     if (!v) return;
     const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    // 영상을 못 불러오면 칸째로 감춘다
-    v.addEventListener('error', () => { box.hidden = true; }, { once: true });
+    // 영상을 못 불러오면 영상만 뺀다: 칸(어두운 남색 바탕)은 남겨야 그 위 흰 글자가 읽힌다
+    v.addEventListener('error', () => { v.remove(); }, { once: true });
 
     // '움직임 줄이기' 설정이면 첫 화면(poster)만. 그 외엔 화면에 보일 때만 재생한다
     if (still) return;

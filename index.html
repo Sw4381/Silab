@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="/common.css?v=39">
     <link rel="stylesheet" href="/photo/photo.css?v=34">
-    <link rel="stylesheet" href="/index.css?v=40">
+    <link rel="stylesheet" href="/index.css?v=41">
     <link rel="stylesheet" href="/theme-console.css?v=19" id="themeLight">
     <link rel="stylesheet" href="/theme-console-dark.css?v=1" id="themeDark" media="not all">
     <!-- 밝게/어둡게 선택(상단 메뉴 해·달 버튼, common.js). 화면을 그리기 전에 적용해 깜빡임을 막는다 -->
@@ -153,7 +153,7 @@
     <!-- ===================== HERO =====================
          왼쪽: 남색 판 위 연구실 이름·소개·문의 / 오른쪽: 필터 없는 활동 사진 슬라이더.
          (예전엔 사진 위에 제목을 얹어 얼굴과 현수막 글자를 가렸다) -->
-    <section class="hero-section" id="heroSection">
+    <section class="hero-section on-video" id="heroSection">
         <div class="hero-panel">
             <p class="hero-affil">가천대학교 AI·소프트웨어학부 스마트보안학과</p>
             <!-- 연구실 약자 SILab 의 머리글자 S·I·L 강조 (2026-11 요청). 단어마다 한 줄이라 S·I·L 이 왼쪽에 세로로 선다 -->
@@ -173,7 +173,7 @@
             <div class="hc-head"><span>silab@gachon:~</span><span class="hc-live">최근 활동</span></div>
             <ol class="hc-log" id="heroLog"></ol>
         </aside>
-        <!-- 홈 영상: 사진 띠와 따로 놓인 개념 영상(소리 없음, 반복). -->
+        <!-- 홈 영상: 히어로 윗줄(제목·현황 콘솔) 뒤에 깔리는 배경 영상(소리 없음, 반복). 배치는 index.css .on-video -->
         <div class="hero-video" id="heroVideo">
             <video muted loop playsinline preload="auto" poster="/hero-video-poster.jpg?v=2" src="/hero-video.mp4?v=2" aria-label="AI가 사이버 공격을 탐지해 차단하는 장면을 그린 개념 영상"></video>
         </div>
@@ -298,6 +298,6 @@
 
     <script src="/config.js?v=30"></script>
     <script src="/common.js?v=44"></script>
-    <script src="/index.js?v=42"></script>
+    <script src="/index.js?v=43"></script>
 </body>
 </html>
