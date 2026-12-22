@@ -800,3 +800,58 @@ footer a:hover {
         width: 120px;
     }
 }
+
+/* ==================== 격자 배경 영상 (2026-12) ====================
+   공개 페이지의 제목 띠(.page-hero / .page-header)와 footer 뒤에 깔리는 소리 없는 반복 영상(/grid-video.mp4).
+   common.js initGridBg 가 .grid-bg 를 끼워 넣고 .has-grid-bg 를 붙인다. 영상이 어두운 남색이라
+   밝은/어두운 테마 모두 그 위 글자를 밝은 색으로 쓴다 */
+.has-grid-bg {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.grid-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #0a1426;
+    pointer-events: none;
+}
+
+.grid-bg video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 글자가 읽히게 어둡게 누르는 막: 제목이 있는 왼쪽을 더 진하게 */
+.grid-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(6, 13, 28, 0.6), rgba(6, 13, 28, 0.25));
+}
+
+footer.has-grid-bg .grid-bg::after { background: rgba(6, 13, 28, 0.55); }
+
+.page-hero.has-grid-bg,
+.page-header.has-grid-bg {
+    padding: 44px 36px;
+    border: 1px solid rgba(148, 178, 224, 0.25);
+}
+
+.page-hero.has-grid-bg h1,
+.page-header.has-grid-bg h1 { color: #ffffff; }
+
+.page-hero.has-grid-bg h1::before,
+.page-header.has-grid-bg h1::before { color: #6cc4ff; }
+
+.page-hero.has-grid-bg p,
+.page-header.has-grid-bg p { color: rgba(227, 234, 245, 0.85); }
+
+@media (max-width: 600px) {
+    .page-hero.has-grid-bg,
+    .page-header.has-grid-bg { padding: 30px 20px; }
+}

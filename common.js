@@ -297,3 +297,37 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+// ==================== 격자 배경 영상 (2026-12) ====================
+// 공개 페이지(#themeLight 가 있는 페이지)의 제목 띠와 footer 뒤에 /grid-video.mp4 를 깐다. 모양은 common.css .has-grid-bg.
+// 업무관리 페이지(theme-work.css)와 iframe 임베드(?embed=1)에는 넣지 않는다.
+// 화면에 보일 때만 재생하고, '움직임 줄이기' 설정이면 첫 화면(poster)만 보여준다.
+document.addEventListener('DOMContentLoaded', function initGridBg() {
+    if (!document.getElementById('themeLight')) return;
+    if (document.body.classList.contains('ln-embed-mode')) return;
+    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var io = (!still && 'IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            var v = en.target.querySelector('.grid-bg video');
+            if (!v) return;
+            if (en.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+            else v.pause();
+        });
+    }, { threshold: 0.1 }) : null;
+    document.querySelectorAll('.page-hero, .page-header, footer').forEach(function (el) {
+        var bg = document.createElement('div');
+        bg.className = 'grid-bg';
+        bg.setAttribute('aria-hidden', 'true');
+        var v = document.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.preload = 'none';
+        v.poster = '/grid-video-poster.jpg?v=1';
+        v.src = '/grid-video.mp4?v=1';
+        v.addEventListener('error', function () { v.remove(); }, { once: true });   // 못 불러오면 남색 바탕만
+        bg.appendChild(v);
+        el.insertBefore(bg, el.firstChild);
+        el.classList.add('has-grid-bg');
+        if (io) io.observe(el);
+    });
+});
