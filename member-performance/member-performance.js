@@ -245,7 +245,7 @@ async function loadData() {
         id, type,
         title: v.title || '', authors: v.authors || '',
         journal: v.journal || '', award: (v.award || '').trim(),
-        url: v.url || '', percentile: v.percentile, impactFactor: v.impactFactor,
+        url: v.url || '', percentile: v.percentile,
         _cat: pubCategory({ type, journal: v.journal }),
         _tokens: parseAuthors(v.authors)
     }));
@@ -433,12 +433,9 @@ function pubItemRow(it) {
         : esc(it.title || '(제목없음)');
     const jif = (it._cat === 'sci' && it.percentile !== '' && it.percentile != null)
         ? `<span class="mp-jif" title="JIF 백분위(JCR 최고 카테고리)">JIF ${it.percentile}%</span>` : '';
-    // IF(Impact Factor) — Publications 폼에서 입력한 값이 있을 때만 (없는 기존 논문은 배지 없음)
-    const impact = (it.impactFactor !== '' && it.impactFactor != null)
-        ? `<span class="mp-jif" title="Impact Factor (JCR)">IF ${esc(it.impactFactor)}</span>` : '';
     return `<div class="mp-item ${it.isFirst ? 'is-first' : ''}">
         <span class="mp-cat ${cat ? cat.cls : ''}">${cat ? cat.label : esc(it.type)}</span>
-        ${it.isFirst ? `<span class="mp-first-badge" title="1저자">1저자</span>` : ''}${jif}${impact}
+        ${it.isFirst ? `<span class="mp-first-badge" title="1저자">1저자</span>` : ''}${jif}
         <span class="mp-item-label">${titleHtml}<span class="mp-venue">${esc(it.journal || '')}</span></span>
         ${it.award ? `<span class="mp-award-badge"><i class="fas fa-trophy"></i> ${esc(it.award)}</span>` : ''}
     </div>`;

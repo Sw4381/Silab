@@ -496,7 +496,6 @@ async function insertPublicationAtPosition(publicationData, targetPosition) {
             summary: publicationData.summary || '',
             award: publicationData.award || '',
             percentile: (publicationData.percentile === '' || publicationData.percentile == null) ? '' : Number(publicationData.percentile),
-            impactFactor: (publicationData.impactFactor === '' || publicationData.impactFactor == null) ? '' : Number(publicationData.impactFactor),
             type: publicationData.type,
             displayOrder: newDisplayOrder,
             createdAt: Date.now()
@@ -751,8 +750,6 @@ function createPublicationElement(publication) {
     li.setAttribute('data-firebase-key', publication.firebaseKey || publication.id);
     const pctVal = (publication.percentile === '' || publication.percentile == null) ? '' : publication.percentile;
     li.setAttribute('data-percentile', pctVal);
-    // IF(Impact Factor)도 공개 목록엔 표시하지 않고 원본 값만 보관 (수정 폼이 읽음)
-    li.setAttribute('data-impact-factor', (publication.impactFactor === '' || publication.impactFactor == null) ? '' : publication.impactFactor);
 
     const deleteId = publication.firebaseKey || publication.id;
 
@@ -864,7 +861,6 @@ function validateAndCleanPublication(publicationData) {
         summary: (publicationData.summary || '').trim(),
         award: (publicationData.award || '').trim(),
         percentile: percentile,
-        impactFactor: (publicationData.impactFactor === '' || publicationData.impactFactor == null) ? '' : Number(publicationData.impactFactor),
         type: type
     };
 }
@@ -932,7 +928,6 @@ async function addPublicationToRealtimeDB(publicationData) {
                 summary: publicationData.summary || '',
                 award: publicationData.award || '',
                 percentile: (publicationData.percentile === '' || publicationData.percentile == null) ? '' : Number(publicationData.percentile),
-                impactFactor: (publicationData.impactFactor === '' || publicationData.impactFactor == null) ? '' : Number(publicationData.impactFactor),
                 type: publicationData.type,
                 displayOrder: displayOrder,
                 createdAt: Date.now()
@@ -1066,8 +1061,6 @@ window.editPublication = function(publicationId, publicationType) {
     if (summaryEl) summaryEl.value = publicationElement.getAttribute('data-summary') || '';
     const pctEl = document.getElementById('editPublicationPercentile');
     if (pctEl) { const dp = publicationElement.getAttribute('data-percentile'); pctEl.value = (dp == null || dp === '') ? '' : dp; }
-    const ifEl = document.getElementById('editPublicationImpactFactor');
-    if (ifEl) ifEl.value = publicationElement.getAttribute('data-impact-factor') || '';
     
     currentEditingPublication = {
         id: publicationId,
@@ -1113,7 +1106,6 @@ async function updatePublication() {
         summary: (formData.get('editPublicationSummary') || '').trim(),
         award: (formData.get('editPublicationAward') || '').trim(),
         percentile: ((formData.get('editPublicationPercentile') || '') === '') ? '' : Number(formData.get('editPublicationPercentile')),
-        impactFactor: ((formData.get('editPublicationImpactFactor') || '') === '') ? '' : Number(formData.get('editPublicationImpactFactor')),
         type: (formData.get('editPublicationType') || '').trim()
     };
 
@@ -1552,7 +1544,6 @@ function setupEventListeners() {
                 summary: formData.get('publicationSummary') || '',
                 award: formData.get('publicationAward') || '',
                 percentile: formData.get('publicationPercentile') || '',
-                impactFactor: formData.get('publicationImpactFactor') || '',
                 type: formData.get('publicationType'),
                 insertPosition: insertPosition,
                 specificPosition: specificPosition
