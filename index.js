@@ -84,13 +84,12 @@ function initHeroVideo() {
     const box = document.getElementById('heroVideo');
     const v = box && box.querySelector('video');
     if (!v) return;
-    const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     // 영상을 못 불러오면 영상만 뺀다: 칸(어두운 남색 바탕)은 남겨야 그 위 흰 글자가 읽힌다
     v.addEventListener('error', () => { v.remove(); }, { once: true });
 
-    // '움직임 줄이기' 설정이면 첫 화면(poster)만. 그 외엔 화면에 보일 때만 재생한다
-    if (still) return;
+    // 화면에 보일 때만 재생한다. 기기의 '움직임 줄이기'(Windows 애니메이션 효과 끔) 설정과 상관없이 항상 재생 —
+    // 2026-12 요청: 그 설정이 꺼진 PC 에서 영상이 멈춘 것처럼 보였다
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(entries => {
             entries.forEach(en => { if (en.isIntersecting) v.play().catch(() => {}); else v.pause(); });
