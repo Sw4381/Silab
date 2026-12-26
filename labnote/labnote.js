@@ -181,99 +181,6 @@ function isLocked(type, id) {
     const g = groupOfNode(type, id);
     return !!(g && g.ownerOnly);
 }
-
-// ==================== 글 보관 / 복구 ====================
-// 계정을 여럿이 같이 쓰므로 계정이 아니라 브라우저로 구분한다: 주소 끝에 #keep-on 을 붙여 한 번 열면
-// 그 브라우저에만 ⋯ 메뉴가 생기고, #keep-off 로 열면 사라진다. (localStorage 'ln-keep')
-function readKeepHash() {
-    if (location.hash !== '#keep-on' && location.hash !== '#keep-off') return;
-    try { if (location.hash === '#keep-on') localStorage.setItem('ln-keep', '1'); else localStorage.removeItem('ln-keep'); } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search);   // 주소창에 흔적을 남기지 않음
-    if (data) render();
-}
-readKeepHash();
-window.addEventListener('hashchange', readKeepHash);   // 이미 열린 페이지에서 주소만 바꾼 경우
-function canKeep() { try { return localStorage.getItem('ln-keep') === '1'; } catch (e) { return false; } }
-// 메뉴 단위로 본문을 잠시 비워 보이게 한다. 원본(labnote/bodies)은 건드리지 않는다.
-//  - hidden/{노드id} = 보관한 메뉴 id : 이 노드는 원본 대신 bodiesTmp/{노드id} 를 읽고 쓴다 (새로 쓴 글이 원본을 덮지 않음)
-//  - hiddenTree/{메뉴id} : 보관 시점의 메뉴 뼈대(JSON). 그 사이 지워진 항목을 복구 때 되살리는 데 쓴다
-let hiddenIds = {};
-function bodyPath(id) { return (hiddenIds[id] ? 'bodiesTmp/' : 'bodies/') + id; }
-function groupStored(gid) { return Object.values(hiddenIds).includes(gid); }
-function hasContent(h) { return !!stripHtml(h) || /<(img|table|hr)\b/i.test(h || ''); }
-// 보관 중에 새로 쓴 글은 원본 위에 붙인다 (최근 글이 위로)
-function joinBodies(fresh, old) { return !hasContent(fresh) ? (old || '') : !hasContent(old) ? fresh : fresh + '<div><br></div>' + old; }
-async function settleSaves() {
-    clearTimeout(saveTimer);
-    while (saving) await new Promise(r => setTimeout(r, 50));
-    await flushSave();
-    if (dirty) throw new Error('저장되지 않은 내용이 있습니다. 잠시 후 다시 시도해 주세요.');
-}
-async function storeGroup(gid) {
-    const g = findGroup(gid);
-    if (!g || !canKeep()) return;
-    if (!confirm("'" + g.name + "' 메뉴와 하위 항목의 글을 보관할까요?\n모두에게 빈 페이지로 보이며, 이 브라우저의 ⋯ 메뉴에서 복구할 수 있습니다.")) return;
-    try {
-        await settleSaves();
-        const upd = {};
-        subtreeIds('group', gid).forEach(id => { if (!hiddenIds[id]) upd['hidden/' + id] = gid; });
-        upd['hiddenTree/' + gid] = JSON.stringify(skeleton().find(x => x.id === gid));
-        await database.ref(LN_PATH).update(upd);
-        await loadData();
-        lnAlert('보관했습니다.', 'success');
-    } catch (err) { lnAlert('보관 실패: ' + err.message, 'error'); }
-}
-async function restoreGroup(gid) {
-    if (!canKeep()) return;
-    try {
-        await settleSaves();
-        await loadData();   // 그 사이 다른 사람이 바꾼 메뉴 구조·글까지 최신으로 받은 뒤 합친다
-        const [bSnap, tSnap, kSnap] = await Promise.all(['/bodies', '/bodiesTmp', '/hiddenTree/' + gid].map(p => database.ref(LN_PATH + p).once('value')));
-        const bodies = bSnap.val() || {}, tmp = tSnap.val() || {};
-        const upd = {};
-        Object.keys(hiddenIds).filter(id => hiddenIds[id] === gid).forEach(id => {
-            upd['hidden/' + id] = null;
-            upd['bodiesTmp/' + id] = null;
-            if (hasContent(tmp[id])) upd['bodies/' + id] = joinBodies(tmp[id], bodies[id]);
-        });
-        if (kSnap.val() && readdMissing(JSON.parse(kSnap.val()))) upd.groups = skeleton();
-        upd['hiddenTree/' + gid] = null;
-        await database.ref(LN_PATH).update(upd);
-        await loadData();
-        lnAlert('복구했습니다.', 'success');
-    } catch (err) { lnAlert('복구 실패: ' + err.message, 'error'); }
-}
-// 보관 시점 뼈대에는 있었는데 지금 없는 메뉴·서브탭·세부를 다시 넣는다
-function readdMissing(old) {
-    let changed = false;
-    let g = findGroup(old.id);
-    if (!g) { g = Object.assign({}, old, { body: '', items: [] }); data.groups.push(g); changed = true; }
-    toArr(old.items).forEach(oi => {
-        let r = findItem(oi.id);
-        if (!r) { const it = Object.assign({}, oi, { body: '', subs: [] }); g.items.push(it); r = { it }; changed = true; }
-        toArr(oi.subs).forEach(os => { if (!findSub(os.id)) { r.it.subs.push(Object.assign({}, os, { text: '' })); changed = true; } });
-    });
-    return changed;
-}
-// 로드 직후: 보관된 노드는 원본 대신 임시 글로 바꿔 놓는다.
-// 복구 뒤에 예전 화면에서 뒤늦게 저장된 임시 글이 있으면 원본에 합쳐 잃지 않게 한다.
-async function applyStored(bodies, tmp) {
-    bodies = bodies || {}; tmp = tmp || {};
-    const setBody = (id, t) => {
-        const g = findGroup(id); if (g) { g.body = t; return; }
-        const i = findItem(id); if (i) { i.it.body = t; return; }
-        const s = findSub(id); if (s) s.s.text = t;
-    };
-    Object.keys(hiddenIds).forEach(id => setBody(id, tmp[id] || ''));
-    const upd = {};
-    Object.keys(tmp).filter(id => !hiddenIds[id]).forEach(id => {
-        upd['bodiesTmp/' + id] = null;
-        if (hasContent(tmp[id])) { const t = joinBodies(tmp[id], bodies[id]); upd['bodies/' + id] = t; setBody(id, t); }
-    });
-    if (Object.keys(upd).length) {
-        try { await database.ref(LN_PATH).update(upd); } catch (e) { console.error('임시 글 합치기 실패', e); }
-    }
-}
 function subName(s) { return s.name || stripHtml(s.text).split('\n')[0].trim() || '세부'; }
 
 // ==================== 저장 / 불러오기 ====================
@@ -353,7 +260,7 @@ async function flushSave() {
     const doStruct = structDirty; structDirty = false;
     const doCal = calDirty; calDirty = false;
     const upd = {};
-    bodyIds.forEach(id => { const t = bodyText(id); if (t !== null) upd[bodyPath(id)] = t; });
+    bodyIds.forEach(id => { const t = bodyText(id); if (t !== null) upd['bodies/' + id] = t; });
     if (doStruct) upd['groups'] = skeleton();
     if (doCal) upd['calendar'] = data.calendar || [];
     try {
@@ -377,12 +284,7 @@ async function flushSave() {
 async function saveEverything() {
     if (!currentUser || !data) return;
     try {
-        const upd = { groups: skeleton(), calendar: data.calendar || [], bodiesMigrated: true };
-        const map = bodiesMap();
-        // 보관 중인 원본이 있으면 bodies 를 통째로 갈지 않고 노드별로 기록한다 (원본 보호)
-        if (Object.keys(hiddenIds).length) Object.keys(map).forEach(id => { upd[bodyPath(id)] = map[id]; });
-        else upd.bodies = map;
-        await database.ref(LN_PATH).update(upd);
+        await database.ref(LN_PATH).update({ groups: skeleton(), bodies: bodiesMap(), calendar: data.calendar || [], bodiesMigrated: true });
         pendingBodies.clear(); structDirty = false; calDirty = false; dirty = false;
         setSaveStat('linked', '저장됨 ' + hhmm(new Date()));
     } catch (err) {
@@ -496,7 +398,7 @@ async function rescueNestedBodies(bodies) {
 async function loadData() {
     setSaveStat('', '불러오는 중...');
     // 경로별 개별 읽기 — 본문(bodies)은 id별로 저장되므로 groups(뼈대)와 나눠 읽고 병합
-    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap, oSnap, fSnap, hSnap, tSnap] = await Promise.all([
+    const [gSnap, bSnap, cSnap, mSnap, rSnap, qSnap, pSnap, oSnap, fSnap] = await Promise.all([
         database.ref(LN_PATH + '/groups').once('value'),
         database.ref(LN_PATH + '/bodies').once('value'),
         database.ref(LN_PATH + '/calendar').once('value'),
@@ -505,9 +407,7 @@ async function loadData() {
         database.ref(LN_PATH + '/menuReorg2026_10').once('value'),
         database.ref(LN_PATH + '/paperLinks2026_12').once('value'),
         database.ref(LN_PATH + '/paperOpenNew2026_12').once('value'),
-        database.ref(LN_PATH + '/perfOpenPage2026_12').once('value'),
-        database.ref(LN_PATH + '/hidden').once('value'),
-        database.ref(LN_PATH + '/bodiesTmp').once('value')
+        database.ref(LN_PATH + '/perfOpenPage2026_12').once('value')
     ]);
     data = { groups: gSnap.val(), calendar: cSnap.val() };
     normalize();
@@ -515,8 +415,6 @@ async function loadData() {
     // 아직 마이그레이션 전이면 현재 본문을 bodies 경로로 1회 복사 (이후 구조 저장이 본문을 지워도 안전)
     if (!mSnap.val()) await migrateBodies();
     else await rescueNestedBodies(bSnap.val());   // 전환기: 구버전이 groups에 직접 쓴 본문을 bodies로 구제
-    hiddenIds = hSnap.val() || {};
-    await applyStored(bSnap.val(), tSnap.val());
     // 최초 1회: 기타관리에 'Lab 인원 기본 정보' 항목 추가 (본문은 bodies 경로라 뼈대만 기록해도 안전)
     if (!rSnap.val()) {
         const added = ensureRosterItem();
@@ -702,10 +600,10 @@ function rowEl(o) {
             lk.innerHTML = '<i class="fas fa-lock"></i>';
             row.appendChild(lk);
         }
-        if (o.type !== 'group' || !canKeep()) return row;
+        return row;
     }
     // 소유자에게는 잠긴 메뉴 머리행에 표시 아이콘 (편집은 가능)
-    if (!o.locked && o.ownerOnly && o.type === 'group' && isOwner()) {
+    if (o.ownerOnly && o.type === 'group' && isOwner()) {
         const lk = document.createElement('span'); lk.className = 'ln-lock owner'; lk.title = '상위 계정 전용 메뉴 (다른 관리자는 보기 전용)';
         lk.innerHTML = '<i class="fas fa-lock"></i>';
         row.appendChild(lk);
@@ -744,8 +642,7 @@ function openPop(btn, type, id) {
     const add = (label, fn, cls) => { const b = document.createElement('button'); if (cls) b.className = cls; b.innerHTML = label; b.onclick = () => { closePop(); fn(); }; pop.appendChild(b); };
     const sep = () => { const s = document.createElement('div'); s.className = 'sep'; pop.appendChild(s); };
 
-    const locked = isLocked(type, id);
-    if (locked && !(type === 'group' && canKeep())) return;   // 잠긴 메뉴는 편집 팝업 자체를 열지 않음
+    if (isLocked(type, id)) return;   // 잠긴 메뉴는 편집 팝업 자체를 열지 않음
     const node = type === 'group' ? findGroup(id) : type === 'item' ? (findItem(id) || {}).it : (findSub(id) || {}).s;
     if (!node) return;
 
@@ -757,12 +654,6 @@ function openPop(btn, type, id) {
         sep();
     }
 
-    if (type === 'group' && canKeep()) {
-        if (groupStored(id)) add('👁️ 글 복구', () => restoreGroup(id));
-        else add('🙈 글 보관 (빈 페이지로)', () => storeGroup(id));
-        if (!locked) sep();
-    }
-    if (locked) { placePop(pop, btn); return; }
     if (type === 'group') add('➕ 서브탭 추가', () => addChild('group', id));
     if (type === 'item') add('➕ 세부 추가', () => addChild('item', id));
     add('✏️ 이름 바꾸기', () => startRename(id));
@@ -784,9 +675,7 @@ function openPop(btn, type, id) {
     }
     sep();
     add('🗑️ 삭제', () => del(type, id), 'danger');
-    placePop(pop, btn);
-}
-function placePop(pop, btn) {
+
     const r = btn.getBoundingClientRect();
     pop.style.display = 'block';
     let left = r.right - 4, top = r.bottom + 4;
@@ -843,8 +732,7 @@ function del(type, id) {
     else if (type === 'item') { const r = findItem(id); r.g.items = r.g.items.filter(x => x.id !== id); }
     else { const r = findSub(id); r.it.subs = r.it.subs.filter(x => x.id !== id); }
     // 삭제된 노드들의 본문(bodies/{id})도 제거해 잔여 데이터가 남지 않게
-    // 보관 중인 글의 원본은 남긴다 (복구 때 항목째 되살림)
-    gone.forEach(bid => { pendingBodies.delete(bid); if (hiddenIds[bid]) return; database.ref(LN_PATH + '/bodies/' + bid).remove().catch(() => {}); });
+    gone.forEach(bid => { pendingBodies.delete(bid); database.ref(LN_PATH + '/bodies/' + bid).remove().catch(() => {}); });
     if (cur && cur.id === id) { cur = null; showBody(); }
     touch(); render();
 }
