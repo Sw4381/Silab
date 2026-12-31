@@ -299,12 +299,13 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // ==================== 격자 배경 영상 (2026-12) ====================
-// 공개 페이지(#themeLight 가 있는 페이지)의 제목 띠와 footer 뒤에 /grid-video.mp4 를 깐다. 모양은 common.css .has-grid-bg.
-// 업무관리 페이지(theme-work.css)와 iframe 임베드(?embed=1)에는 넣지 않는다.
+// 제목 띠와 footer 뒤에 /grid-video.mp4 를 깐다. 모양은 common.css .has-grid-bg.
+// 공개 페이지(#themeLight 가 있는 페이지)는 제목 띠 + footer, 업무관리 페이지(theme-work.css)는 footer 만(2026-12 요청).
+// iframe 임베드(?embed=1)에는 넣지 않는다.
 // 화면에 보일 때만 재생한다. 기기의 '움직임 줄이기'(Windows 애니메이션 효과 끔) 설정과 상관없이 항상 재생 —
 // 2026-12 요청: 그 설정이 꺼진 PC 에서 영상이 멈춘 것처럼 보였다 (홈 영상 index.js initHeroVideo 와 같은 규칙)
 document.addEventListener('DOMContentLoaded', function initGridBg() {
-    if (!document.getElementById('themeLight')) return;
+    var targets = document.getElementById('themeLight') ? '.page-hero, .page-header, footer' : 'footer';
     if (document.body.classList.contains('ln-embed-mode')) return;
     var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
@@ -314,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function initGridBg() {
             else v.pause();
         });
     }, { threshold: 0.1 }) : null;
-    document.querySelectorAll('.page-hero, .page-header, footer').forEach(function (el) {
+    document.querySelectorAll(targets).forEach(function (el) {
         var bg = document.createElement('div');
         bg.className = 'grid-bg';
         bg.setAttribute('aria-hidden', 'true');
